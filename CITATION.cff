@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Exact Classical Algebraic Curves, Rational Parametrizations, Evolutes, Pedals, and Envelopes: Folium-Cissoid-Strophoid-Witch Cubics, Lemniscate-Cardioid-Nephroid-Astroid-Deltoid Quartics and Sextics, and Farouki-Sakkalis Curvature-Envelope Duality"
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: "editor@airr.science"
+date-released: "2026-12-08"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/lluiseriksson/exact-classical-algebraic-curves-evolutes-pedals-envelopes"
+keywords:
+  - Folium of Descartes
+  - Cissoid of Diocles
+  - Right strophoid
+  - Witch of Agnesi
+  - Tschirnhausen cubic
+  - Maclaurin trisectrix
+  - Lemniscate of Bernoulli
+  - Cardioid
+  - Limacon of Pascal
+  - Conchoid of Nicomedes
+  - Steiner deltoid
+  - Astroid
+  - Nephroid catacaustic
+  - Evolutes and envelopes
+  - Pythagorean-hodograph curves
+  - Lean 4 formal verification

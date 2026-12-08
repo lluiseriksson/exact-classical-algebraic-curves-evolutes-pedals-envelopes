@@ -1,0 +1,74 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+      - name: Build Lean 4.36.0 standalone formalization and programmatically audit 26/26 distinct core axioms
+        run: |
+          set -euo pipefail
+          cd lean
+          lake build
+          AUDIT_OUT=$(lake env lean AuditAxioms.lean 2>&1)
+          echo "$AUDIT_OUT"
+          python3 - "$AUDIT_OUT" <<'PY'
+          import re, sys
+          from pathlib import Path
+          src = Path("ClassicalAlgebraicCurvesGeometry.lean").read_text(encoding="utf-8")
+          src_thms = set(re.findall(r"(?m)^theorem\s+([A-Za-z0-9_']+)", src))
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          audited = {}
+          for m in re.finditer(r"'ClassicalAlgebraicCurvesGeometry\.([A-Za-z0-9_']+)'\s+depends on axioms:\s*\[([^\]]*)\]", sys.argv[1], re.S):
+              name = m.group(1)
+              axs = {a.strip() for a in m.group(2).split(",") if a.strip()}
+              assert axs <= allowed, f"FORBIDDEN AXIOM in {name}: {axs}"
+              audited[name] = axs
+          assert len(src_thms) == 26, f"Expected 26 source theorems, got {len(src_thms)}"
+          assert set(audited.keys()) == src_thms, f"Audit mismatch: {src_thms ^ set(audited.keys())}"
+          print("AXIOM_AUDIT_26_OF_26_DISTINCT_SOURCE_MATCHED_CORE_ONLY_VERIFIED")
+          PY
+
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install sympy pytest mpmath
+      - name: Run zero-float symbolic verifier, AST-audited pytest suite, and verbatim Figure 1 coordinate check
+        run: |
+          set -euo pipefail
+          python scripts/verify_zero_float.py
+          pytest -v tests/test_classical_algebraic_curves.py
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          out = subprocess.check_output(["python", "scripts/compute_fig1_coords.py"], text=True)
+          tex = Path("paper/main.tex").read_text(encoding="utf-8")
+          checked = 0
+          for line in out.splitlines():
+              for key in ("deltoid_a1:", "inscribed_circle:", "steiner_chord_pi6:", "astroid_a3:",
+                          "limacon_b05:", "cardioid_b10:", "limacon_b15:", "limacon_b20:"):
+                  if line.startswith(key):
+                      pts = line.split(":", 1)[1].strip().split()
+                      for pt in pts:
+                          assert pt in tex, f"Missing Figure 1 coordinate {pt} for {key} in paper/main.tex"
+                      checked += len(pts)
+          assert checked == 7 * 49 + 3, f"Unexpected coordinate count: {checked}"
+          print(f"FIG1_COORDS_VERBATIM_MATCH_VERIFIED ({checked} points)")
+          PY

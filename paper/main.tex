@@ -1,0 +1,365 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\definecolor{airrblue}{HTML}{1B4F72}
+\definecolor{airrred}{HTML}{A93226}
+\definecolor{airrgreen}{HTML}{1E8449}
+\definecolor{airrpurple}{HTML}{6C3483}
+\definecolor{airrorange}{HTML}{B9770E}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\texttt{\nolinkurl{#1}}}
+\newcommand{\codetbl}[1]{\texttt{\scriptsize\nolinkurl{#1}}}
+
+\title{\textbf{Exact Classical Algebraic Curves, Rational Parametrizations, Evolutes, Pedals, and Envelopes:\\[0.3em]
+\large Folium--Cissoid--Strophoid--Witch Cubics, Lemniscate--Cardioid--Nephroid--Astroid--Deltoid Quartics and Sextics, and Farouki--Sakkalis Curvature--Envelope Duality}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish a unified division-free polynomial, rational-circle, and algebraic differential-geometry formalization of 26 classical theorems spanning rational plane cubics, quartics, sextics, catacaustics, self-similar evolutes, pedals, envelopes, and universal curvature geometry. Every theorem is machine-checked standalone in zero-Mathlib Lean~4.36.0 (\code{-DwarningAsError=true}, zero \code{sorry}, core axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound} only) and cross-verified by an AST-audited zero-float and zero-division SymPy/\code{pytest} suite. Our framework certifies: (1)~rational cubics—the Folium of Descartes (one-sided asymptote positivity and Abel collinearity $t_1t_2t_3=-1$), Cissoid of Diocles (parabola pedal and Delian cube duplication $t^3=2$), Right Strophoid (hyperbola inversion and orthogonal focal chords), Witch of Agnesi (exact inflection $3t^2=1$), Tschirnhausen Cubic (exact Pythagorean-hodograph arc-length), and Maclaurin Trisectrix (exact triple-angle tangent slope); (2)~classical quartics—Lemniscates of Bernoulli and Gerono, Cardioid (constant cusp-chord length $2a$ and orthogonal endpoint tangents), Lima\c{c}on of Pascal (circle pedal and exact $b=a$ cusp / $b=2a$ flat-dimple transition), Conchoid of Nicomedes, Jakob Steiner's (1857) 3-cusped Deltoid (constant tangent-chord length $4a$, inscribed-circle midpoint, and orthogonal intercept tangents), Bifolium, and Kampyle of Eudoxus; (3)~sextics, catacaustics, and self-similar evolutes—Astroid sliding-ladder envelope, Nephroid coffee-cup catacaustic, Ellipse evolute as stretched astroid, Parabola evolute as Neile's semicubical parabola with exact 3-normal cubic discriminant, and self-similar evolutes of the Cardioid ($-1/3$), Nephroid ($1/2$, $90^\circ$), and Deltoid ($3\times$, rotated); and (4)~universal algebraic differential geometry—cleared evolute orthogonality and osculating radius, universal pedal orthogonality, quadratic line-family envelope order-2 contact, conic focal-pedal auxiliary circle and Monge orthoptic director circle, Tusi couple and epicycloid speed law, Farouki--Sakkalis Pythagorean-hodograph cubics and rational offsets, and the all-dimension $d\in\mathbb{N}$ Frenet Lagrange--Cauchy--Binet curvature bound and straight-line geodesic characterization.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Classical special plane curves—investigated from Diocles and Nicomedes through Descartes~\cite{Descartes1637}, Huygens~\cite{Huygens1673}, Tschirnhaus~\cite{Tschirnhausen1690}, Jacob Bernoulli~\cite{Bernoulli1694}, Maclaurin~\cite{Maclaurin1742}, Agnesi~\cite{Agnesi1748}, Monge~\cite{Monge1807}, Salmon~\cite{Salmon1852}, and Steiner~\cite{Steiner1857}, and catalogued by Loria~\cite{Loria1902}, Lockwood~\cite{Lockwood1961}, and Lawrence~\cite{Lawrence1972}—are traditionally treated via transcendental trigonometric identities, floating-point graphics, or case-by-case calculus. In this paper we demonstrate that all 26 flagship incidence, tangency, evolute, pedal, catacaustic, envelope, and curvature laws reduce to exact, division-free polynomial identities over $\mathbb{Z}$ (and over any commutative ring), mechanized in a single zero-Mathlib Lean~4.36.0 module (\code{lean/ClassicalAlgebraicCurvesGeometry.lean}, 26/26 core-axiom audited).
+
+Four algebraic proof mechanisms unify the entire development:
+\begin{enumerate}
+  \item \textbf{Abstract Rational-Circle Lifting ($c^2+s^2=d^2$):} High-degree quartic and sextic curves (Steiner Deltoid, Astroid, Nephroid, Ellipse/Cardioid/Nephroid/Deltoid evolutes, and conic pedals) are certified first for arbitrary integers $(c,s,d)$ obeying $c^2+s^2=d^2$ and then instantiated on the rational circle $(1-t^2, 2t, 1+t^2)$, collapsing degree-18 expansions into sub-second kernel proofs.
+  \item \textbf{Steiner Deltoid Constant-Chord \& Orthogonal-Tangent Miracle (Theorem~\ref{thm:deltoid}):} Parameterizing the tangent point at $2\alpha$ and its two residual deltoid intersections at $-\alpha$ and $\pi-\alpha$ certifies all four clauses of Steiner's 1857 Crelle theorem~\cite{Steiner1857} simultaneously: quartic membership, collinearity on the tangent line, constant squared chord length $16a^2$ ($4a$), inscribed-circle midpoint, and orthogonal endpoint tangents.
+  \item \textbf{Self-Similar Evolute \& Catacaustic Trilogy (Theorems~\ref{thm:nephroid}--\ref{thm:nephdelt}):} Parallel rays reflected off a circular mirror of radius $4a$ envelope the Nephroid of cusp radius $2a$ identically; furthermore, the exact cleared osculating-center laws $\kappa(E-P) = \|P'\|^2(-P'_y, P'_x)$ certify that the Cardioid, Nephroid, and Deltoid reproduce themselves under evolute formation with exact scaling factors $-1/3$, $1/2$ ($90^\circ$), and $3\times$.
+  \item \textbf{Universal Envelopes, PH Cubics, and All-$d$ Frenet Curvature (Theorems~\ref{thm:envelope}--\ref{thm:frenet}):} Quadratic line-family envelopes satisfy exact order-2 contact and $B^2-4AC=0$~\cite{BruceGiblin1992}; Farouki--Sakkalis Pythagorean-hodograph cubics~\cite{FaroukiSakkalis1990,Farouki2008} certify exact polynomial arc-length and rational offsets; and an all-dimension $d\in\mathbb{N}$ Cauchy--Binet SOS proves universal non-negativity of squared curvature and geodesic straight-line characterization.
+\end{enumerate}
+
+\section{Rational Cubics, Asymptotes, Inflections, and Abel Laws}\label{sec:cubics}
+
+Throughout Sections~\ref{sec:cubics}--\ref{sec:sextics}, rational curve points $(x/d, y/d)$ are represented by exact cleared triples $(x, y, d) \in \mathbb{Z}^3$; geometric interpretations in $\mathbb{R}^2$ assume the standard non-degeneracy condition $d \neq 0$ (and $a \neq 0$ where noted).
+
+\begin{theorem}[Folium of Descartes, One-Sided Asymptote, and Abel Collinearity]\label{thm:folium}
+\textup{(\codetbl{folium_of_descartes_parametrization_asymptote_and_abel_collinearity})} For arbitrary $a, t, t_1, t_2, t_3 \in \mathbb{Z}$ with $a \ge 0$, setting $(x, y, d) = (3at, 3at^2, 1+t^3)$~\cite{Descartes1637}:
+\begin{enumerate}
+  \item $x^3 + y^3 = 3axyd$ (exact cubic membership) and $x + y + ad = a(1+t)^3$.
+  \item $4(x + y + ad)d = a(1+t)^4\bigl((2t-1)^2 + 3\bigr) \ge 0$, proving the curve lies strictly on one side of its asymptote $x + y + a = 0$ for all $t \neq -1$ when $a > 0$.
+  \item For three points $P(t_k) = (3at_k, 3at_k^2, 1+t_k^3)$,
+  \[
+  \det_3\bigl(P(t_1), P(t_2), P(t_3)\bigr) = 9a^2 (t_1 - t_2)(t_2 - t_3)(t_3 - t_1)(t_1 t_2 t_3 + 1),
+  \]
+  certifying that three distinct points on the Folium are collinear iff $t_1 t_2 t_3 = -1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cissoid of Diocles, Parabola Pedal, and Cube Duplication]\label{thm:cissoid}
+\textup{(\codetbl{cissoid_of_diocles_parabola_pedal_and_cube_duplication})} For $(x, y, d) = (2at^2, 2at^3, 1+t^2)$~\cite{Toomer1976,Knorr1986}:
+\begin{enumerate}
+  \item $y^2(2ad - x) = x^3$ identically.
+  \item The point $Q = (-2at^2, 4at)$ lies on the parabola $Y^2 = -8aX$, its tangent $X + tY = 2at^2$ contains $(x/d, y/d)$ via $x + ty - 2at^2 d = 0$, and $x(-t) + y\cdot 1 = 0$, certifying the Cissoid as the pedal of $Y^2 = -8aX$ from the vertex $(0,0)$.
+  \item The line $2X + Y = 4a$ satisfies $2x + y - 4ad = 2a(t^3 - 2)$, realizing Diocles's Delian cube-duplication intersection $t^3 = 2$ (for $a \neq 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Right Strophoid, Hyperbola Inversion, and Orthogonal Focal Chord]\label{thm:strophoid}
+\textup{(\codetbl{right_strophoid_hyperbola_inversion_and_orthogonal_focal_chord})} For $(x, y, d) = (a(t^2-1), at(t^2-1), t^2+1)$ and opposite parameter $-1/t$ cleared as $(x', y', d') = (at(1-t^2), -a(1-t^2), t(1+t^2))$~\cite{Lawrence1972}:
+\begin{enumerate}
+  \item Both triples satisfy the Right Strophoid cubic $x(x^2+y^2) = ad(y^2-x^2)$.
+  \item Under cleared circle inversion $(X_{\mathrm{inv}}, Y_{\mathrm{inv}}, D_{\mathrm{inv}}) = (2a^2 xd, 2a^2 yd, x^2+y^2)$ in $X^2+Y^2=2a^2$, the image lies identically on the shifted rectangular hyperbola $X_{\mathrm{inv}}^2 - Y_{\mathrm{inv}}^2 + 2a X_{\mathrm{inv}} D_{\mathrm{inv}} = 0$.
+  \item $x x' + y y' = 0$ (right angle subtended at the node $O$) and $\det_3((x,y,d), (x',y',d'), (-a,0,1)) = 0$ (collinearity with focus $F = (-a, 0)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Witch of Agnesi Inflection and Circle-Chord Law]\label{thm:agnesi}
+\textup{(\codetbl{witch_of_agnesi_inflection_and_circle_chord_law})} With affine $x = 2at$ and cleared ordinate $y/d = 2a/(1+t^2)$~\cite{Agnesi1748}: $y(x^2 + 4a^2) = 8a^3 d$, the cleared second-derivative numerator satisfies $2a\bigl(2(2t)^2 - 2(1+t^2)\bigr) = 4a(3t^2 - 1)$, the inflection height residual satisfies $4y - 6ad = 2a(1 - 3t^2)$ (yielding $y/d = 3a/2$ iff $3t^2 = 1$ for $a\neq 0$), and $x^2 y = 4a^2(2ad - y)$.
+\end{theorem}
+
+\begin{theorem}[Tschirnhausen Cubic Pythagorean Arc-Length and Node]\label{thm:tschirnhausen}
+\textup{(\codetbl{tschirnhausen_cubic_pythagorean_arclength_and_node})} For the polynomial cubic $x(t) = a(1-3t^2)$, $y(t) = at(3-t^2)$ with velocity $(x', y') = (-6at, 3a(1-t^2))$~\cite{Tschirnhausen1690}: $27ay^2 = (a-x)(x+8a)^2$, $(x')^2 + (y')^2 = \bigl(3a(1+t^2)\bigr)^2$ (with exact polynomial arc-length derivative $(at(3+t^2))' = 3a(1+t^2)$), and $x + 8a = 3a(3-t^2)$ (nodal self-intersection at $t^2 = 3$).
+\end{theorem}
+
+\begin{theorem}[Maclaurin Trisectrix Exact Triple-Angle Tangent Law]\label{thm:maclaurin}
+\textup{(\codetbl{maclaurin_trisectrix_exact_triple_angle_tangent_law})} For $(x, y, d) = (a(t^2-3), at(t^2-3), t^2+1)$~\cite{Maclaurin1742}: $x(x^2+y^2) = ad(y^2-3x^2)$, the chord from pole $F = (-2a, 0)$ satisfies $(x + 2ad)(3t - t^3) = y(1 - 3t^2)$ (exact triple-angle slope $\tan 3\theta$ for ray slope $t = \tan\theta$), and $y^2 - 3x^2 = a^2(t^2 - 3)^3$.
+\end{theorem}
+
+\section{Classical Quartics: Lemniscates, Cardioid, Lima\c{c}on, Conchoid, Deltoid, and Bifolium}\label{sec:quartics}
+
+\begin{theorem}[Lemniscate of Bernoulli, Bipolar Product, and Hyperbola Inversion]\label{thm:bernoulli}
+\textup{(\codetbl{lemniscate_of_bernoulli_parametrization_bipolar_and_inversion})} For $(x_\ell, y_\ell, d_\ell) = (at(1+t^2), at(1-t^2), 1+t^4)$~\cite{Bernoulli1694}: $(x_\ell^2+y_\ell^2)^2 = a^2 d_\ell^2 (x_\ell^2 - y_\ell^2)$, the bipolar product identity $((x-c)^2+y^2)((x+c)^2+y^2) - c^4 = (x^2+y^2)^2 - 2c^2(x^2-y^2)$ holds for all $x,y,c\in\mathbb{Z}$, and circle inversion $(a^2 x_\ell d_\ell, a^2 y_\ell d_\ell, x_\ell^2+y_\ell^2)$ maps the Lemniscate onto the rectangular hyperbola $X_{\mathrm{inv}}^2 - Y_{\mathrm{inv}}^2 = a^2 D_{\mathrm{inv}}^2$.
+\end{theorem}
+
+\begin{theorem}[Lemniscate of Gerono and Orthogonal Nodal Branches]\label{thm:gerono}
+\textup{(\codetbl{lemniscate_of_gerono_parametrization_and_orthogonal_node})} For $(x, y, d) = (a(1-t^2)(1+t^2), 2at(1-t^2), (1+t^2)^2)$~\cite{Lawrence1972}: $x^4 = a^2 d^2 (x^2 - y^2)$, the cleared tangent vector satisfies $t_x = -4at(1+t^2)^2$ and $t_y = 2a(1+t^2)(1-6t^2+t^4)$, giving $t_x - t_y = 0$ at $t = 1$ (slope $+1$) and $t_x + t_y = 0$ at $t = -1$ (slope $-1$).
+\end{theorem}
+
+\begin{theorem}[Cardioid Constant Cusp-Chord Length and Orthogonal Tangents]\label{thm:cardioid}
+\textup{(\codetbl{cardioid_constant_cusp_chord_and_orthogonal_tangents})} For $P(t) = (2a(1-t^2), 4at)$ and opposite cusp-chord point $P(-1/t) = (2at^2(t^2-1), -4at^3)$ with common denominator $d = (1+t^2)^2$~\cite{Lockwood1961}: both points satisfy the cardioid quartic $(x^2+y^2 - axd)^2 = a^2 d^2 (x^2+y^2)$, they are collinear with the cusp $(0,0)$ ($x_1 y_2 = y_1 x_2$), their chord has constant squared length $(x_1-x_2)^2 + (y_1-y_2)^2 = (2ad)^2$ (length $2a$), and their cleared tangent vectors are identically orthogonal: $t_{x1} t_{x2} + t_{y1} t_{y2} = 0$.
+\end{theorem}
+
+\begin{theorem}[Lima\c{c}on of Pascal Circle Pedal and Cusp/Dimple Transition]\label{thm:limacon}
+\textup{(\codetbl{pascal_limacon_circle_pedal_and_dimple_transition})} With $d = (1+t^2)^2$, $r = b(1+t^2) + a(1-t^2)$, $x = r(1-t^2)$, $y = 2tr$~\cite{Lawrence1972}:
+\begin{enumerate}
+  \item $(x^2 + y^2 - axd)^2 = b^2 d^2 (x^2 + y^2)$.
+  \item $(1-t^2)x + 2ty = rd$ and $x(-2t) + y(1-t^2) = 0$, certifying the Lima\c{c}on as the pedal of circle $(X-a)^2+Y^2=b^2$ from $(0,0)$.
+  \item At $\theta = \pi$ ($r_\pi = b(1+t^2) - a(1-t^2)$, $x_\pi = r_\pi(1-t^2)$), $x_\pi - (b-a)d = 2(2a-b)t^2 - 2bt^4$, capturing both the cardioid cusp ($b=a$) and the flat-dimple convexity boundary ($b=2a$, see Figure~\ref{fig:curves}B).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Conchoid of Nicomedes and Constant Asymptote Segment]\label{thm:conchoid}
+\textup{(\codetbl{conchoid_of_nicomedes_quartic_and_constant_asymptote_segment})} Setting $d = (1-t^2)(1+t^2)$, $f = a(1+t^2) + b(1-t^2)$, $(x, y) = ((1-t^2)f, 2tf)$, and asymptote intercept $(q_x, q_y) = (ad, 2at(1+t^2))$~\cite{Knorr1986}: $(x - ad)^2(x^2 + y^2) = b^2 x^2 d^2$, $x q_y = y q_x$, and $(x - q_x)^2 + (y - q_y)^2 = b^2 d^2$ identically.
+\end{theorem}
+
+\begin{theorem}[Steiner's 1857 Deltoid Quartic, Constant Chord $4a$, and Orthogonal Tangents]\label{thm:deltoid}
+\textup{(\codetbl{steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality})} On the rational circle $(c, s, d) = (1-t^2, 2t, 1+t^2)$ with $(c_2, s_2) = (c^2-s^2, 2cs)$ and $(c_4, s_4) = (c_2^2-s_2^2, 2c_2 s_2)$, let $P = a(2c_2 d^2 + c_4, 2s_2 d^2 - s_4)$ (at $\phi = 2\alpha$, denominator $d^4$), $Q_1 = a(2cd + c_2, -2sd + s_2)$ (at $-\alpha$, denominator $D_Q = d^2$), and $Q_2 = a(-2cd + c_2, 2sd + s_2)$ (at $\pi-\alpha$)~\cite{Steiner1857}:
+\begin{enumerate}
+  \item Both $Q_1$ and $Q_2$ satisfy the Steiner deltoid quartic $(X^2+Y^2)^2 + 18a^2 D_Q^2(X^2+Y^2) - 8a D_Q(X^3 - 3XY^2) - 27a^4 D_Q^4 = 0$.
+  \item $P, Q_1, Q_2$ all lie on the tangent line $sX + cY = \mathrm{const}$: $sQ_{1x} + cQ_{1y} = sQ_{2x} + cQ_{2y}$ and $sP_x + cP_y = (sQ_{1x} + cQ_{1y})d^2$.
+  \item $\|Q_1 - Q_2\|^2 = 16a^2 D_Q^2$ (constant chord length $4a$) and $\|Q_1 + Q_2\|^2 = 4a^2 D_Q^2$ (midpoint on the inscribed circle $X^2 + Y^2 = a^2$, see Figure~\ref{fig:curves}A).
+  \item The tangent vectors $T_1 = 2a(sd - s_2, -cd + c_2)$ at $Q_1$ and $T_2 = 2a(sd + s_2, -cd - c_2)$ at $Q_2$ satisfy $T_1 \cdot T_2 = 0$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Bifolium and Kampyle of Eudoxus Rational Quartics]\label{thm:bifolium}
+\textup{(\codetbl{bifolium_and_kampyle_of_eudoxus_quartic_identities})} On $(c, s, d) = (1-t^2, 2t, 1+t^2)$~\cite{Lawrence1972}: the Bifolium $(x_b, y_b, d_b) = (asc^3, as^2 c^2, d^4)$ obeys $(x_b^2+y_b^2)^2 = a d_b x_b^2 y_b$, and the Kampyle of Eudoxus $(x_k, y_k, d_k) = (acd, asd, c^2)$ obeys $x_k^4 = a^2 d_k^2 (x_k^2 + y_k^2)$.
+\end{theorem}
+
+\section{Classical Sextics, Catacaustics, and Self-Similar Evolutes}\label{sec:sextics}
+
+\begin{theorem}[Astroid Sextic, Sliding-Ladder Envelope, and Rational Arc-Length]\label{thm:astroid}
+\textup{(\codetbl{astroid_sextic_sliding_ladder_envelope_and_arclength})} For the Astroid $(x, y, d^3) = (ac^3, as^3, (1+t^2)^3)$~\cite{Lockwood1961}: $(x^2 + y^2 - a^2 d^6)^3 + 27 a^2 d^6 x^2 y^2 = 0$; the tangent line $sX + cY = acsd^2$ passes through $(x,y)$, is orthogonal to the cleared tangent $(t_x, t_y)$ ($t_x s + t_y c = 0$), and intercepts the axes in $(acd^2, 0)$ and $(0, asd^2)$ with constant squared length $(acd^2)^2 + (asd^2)^2 = a^2 d^6$; and $t_x^2 + t_y^2 = (6acsd^3)^2$.
+\end{theorem}
+
+\begin{theorem}[Nephroid Sextic and Coffee-Cup Catacaustic]\label{thm:nephroid}
+\textup{(\codetbl{nephroid_sextic_and_coffee_cup_catacaustic})} For the Nephroid $P = (2ac(c^2+3s^2), 4as^3)$ (denominator $d^3$)~\cite{Huygens1673,Lockwood1961}: $(x^2+y^2 - 4a^2 d^6)^3 = 108 a^4 d^{12} y^2$. Moreover, a horizontal ray hitting the circular mirror $X^2 + Y^2 = (4a)^2$ at $Q = (4acd^2, 4asd^2)$ reflects in direction $r = (c^2-s^2, 2cs)$, satisfying both $(x - Q_x)r_y = (y - Q_y)r_x$ (incidence) and $P'_x r_y = P'_y r_x$ (exact envelope tangency, with cusp radius $2a = R_{\mathrm{mirror}}/2$).
+\end{theorem}
+
+\begin{theorem}[Ellipse Evolute as Stretched Astroid (Lam\'e Duality)]\label{thm:ellipseev}
+\textup{(\codetbl{ellipse_evolute_stretched_astroid_lame_duality})} For ellipse $P = (ac/d, bs/d)$ with $k = a^2 - b^2$ and cleared evolute $E = (bkc^3, -aks^3)$ (denominator $abd^3$, so $(aX, bY) = (kc^3, -ks^3)$ scaled by $d^3$)~\cite{Salmon1852}: $((aX)^2 + (bY)^2 - k^2 d^6)^3 + 27 k^2 d^6 (aX)^2 (bY)^2 = 0$, $(E - P_{\mathrm{cl}}) \perp (-as, bc)$, and $\|E - P_{\mathrm{cl}}\|^2 = (a^2 s^2 + b^2 c^2)^3$.
+\end{theorem}
+
+\begin{theorem}[Parabola Evolute, Neile's Semicubical Parabola, and 3-Normal Discriminant]\label{thm:neile}
+\textup{(\codetbl{parabola_evolute_neile_semicubical_and_normal_discriminant})} For parabola $P = (pt^2, 2pt)$ and evolute $E = (p(2+3t^2), -2pt^3)$~\cite{Huygens1673}: $27p E_y^2 = 4(E_x - 2p)^3$, $(E-P)\perp(2pt, 2p)$, $\|E-P\|^2 = 4p^2(1+t^2)^3$, and the discriminant of the normal cubic $pt^3 + (2p - X_q)t - Y_q = 0$ satisfies $-4p(2p-X_q)^3 - 27p^2(-Y_q)^2 = p\bigl(4(X_q-2p)^3 - 27p Y_q^2\bigr)$, vanishing on Neile's evolute.
+\end{theorem}
+
+\begin{theorem}[Cardioid Evolute Self-Similarity ($-1/3$ Scaling)]\label{thm:cardev}
+\textup{(\codetbl{cardioid_evolute_self_similarity_scaling_law})} For cardioid $P = a(2cd - c_2, 2sd - s_2)$ (denominator $d^2$, cusp $(a,0)$) and cleared evolute $E = a(2cd + c_2, 2sd + s_2)$ (representing $E_{\mathrm{aff}} = E/(3d^2)$, cusp $(-a/3, 0)$)~\cite{Lockwood1961}: $u = P_x - ad^2$ and $u_e = E_x + ad^2$ satisfy the twin shifted cardioid quartics $(u^2+P_y^2+2ad^2 u)^2 = 4a^2 d^4(u^2+P_y^2)$ and $(u_e^2+E_y^2-2ad^2 u_e)^2 = 4a^2 d^4(u_e^2+E_y^2)$, while $(E-3P)\perp P'$ and $\kappa(E-3P) = 3\|P'\|^2(-P'_y, P'_x)$.
+\end{theorem}
+
+\begin{theorem}[Nephroid and Deltoid Self-Similar Evolutes]\label{thm:nephdelt}
+\textup{(\codetbl{nephroid_and_deltoid_evolute_self_similarity_laws})} On $(c,s,d) = (1-t^2, 2t, 1+t^2)$ with $(c_3, s_3) = (c(c^2-3s^2), s(3c^2-s^2))$~\cite{Loria1902,Lockwood1961}:
+\begin{enumerate}
+  \item The cleared Nephroid evolute $(N_{ex}, N_{ey}) = a(3cd^2+c_3, 3sd^2+s_3)$ (scaled by $2d^3$) satisfies $\kappa_N(N_e - 2N_p) = 2\|N'_p\|^2(-N'_{py}, N'_{px})$ and the $90^\circ$-rotated Nephroid sextic $(N_{ex}^2 + N_{ey}^2 - 4a^2 d^6)^3 = 108 a^4 d^{12} N_{ex}^2$ ($1/2$-scale self-similarity).
+  \item The cleared Deltoid evolute $(D_{ex}, D_{ey}) = 3a(2cd - c_2, 2sd + s_2)$ (scaled by $d^2$) satisfies $\kappa_D(D_e - D_p) = \|D'_p\|^2(-D'_{py}, D'_{px})$ and the $3a$-scaled rotated Deltoid quartic
+  \[
+  (D_{ex}^2+D_{ey}^2)^2 + 18(3a)^2 d^4(D_{ex}^2+D_{ey}^2) + 8(3a)d^2(D_{ex}^3 - 3D_{ex}D_{ey}^2) - 27(3a)^4 d^8 = 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Universal Algebraic Differential Geometry, Envelopes, PH Cubics, and All-\texorpdfstring{$d$}{d} Curvature}\label{sec:univ}
+
+\begin{theorem}[Universal Rational Evolute Orthogonality and Osculating Radius]\label{thm:univev}
+\textup{(\codetbl{universal_rational_evolute_orthogonality_and_osculating_radius})} For any jet $(x,y),(x',y'),(x'',y'')\in\mathbb{Z}^2$ with $\kappa = x'y'' - y'x''$ and $s = (x')^2 + (y')^2$, the cleared evolute $E = (\kappa x - y's, \kappa y + x's)$ obeys $(E - \kappa P)\perp P'$ and $\|E - \kappa P\|^2 = s^3$ identically.
+\end{theorem}
+
+\begin{theorem}[Universal Pedal Orthogonality and Distance Law]\label{thm:univped}
+\textup{(\codetbl{universal_pedal_orthogonality_and_distance_law})} For any $P=(x,y)$, tangent $T=(x',y')$ ($s=\|T\|^2$), and pedal origin $O=(p_x,p_y)$, the cleared pedal $F = sP - \langle P-O, T\rangle T$ satisfies $(F - sP)\parallel T$, $(F - sO)\perp T$, and $\|F - sO\|^2 = s\bigl((x-p_x)y' - (y-p_y)x'\bigr)^2$.
+\end{theorem}
+
+\begin{theorem}[Universal Quadratic Line-Family Envelope and Order-2 Contact]\label{thm:envelope}
+\textup{(\codetbl{universal_quadratic_line_family_envelope_and_contact})} For any quadratic line family $L_t(X,Y) = A_t X + B_t Y + C_t = t^2 L_2 + t L_1 + L_0 = 0$ with cleared envelope $(X_e, Y_e, D_e) = (A_t, B_t, C_t) \times (A'_t, B'_t, C'_t)$~\cite{BruceGiblin1992}: $L_t(X_e,Y_e,D_e) = 0$, $L'_t(X_e,Y_e,D_e) = 0$, the exact discriminant conic $L_1^2 - 4 L_2 L_0 = 0$ vanishes identically at $(X_e, Y_e, D_e)$, and the envelope tangent $(X'_e D_e - X_e D'_e, Y'_e D_e - Y_e D'_e)$ is orthogonal to $(A_t, B_t)$ (order-2 contact).
+\end{theorem}
+
+\begin{theorem}[Conic Focal Pedal Auxiliary Circle and Monge Orthoptic Circle]\label{thm:monge}
+\textup{(\codetbl{conic_focal_pedal_auxiliary_and_monge_orthoptic_circle})} For ellipse $x^2/a^2 + y^2/b^2 = 1$ with focus $(f,0)$ and cleared focal pedal $(X_f, Y_f, D_f)$ ($D_f = b^2 c^2 + a^2 s^2$)~\cite{Salmon1852,Monge1807}:
+\begin{enumerate}
+  \item $(X_f, Y_f, D_f)$ lies on the ellipse tangent, is orthogonal to it, and satisfies $X_f^2 + Y_f^2 - a^2 D_f^2 = a^2 s^2 D_f\bigl(f^2 - (a^2 - b^2)\bigr)$ (auxiliary circle $X^2+Y^2=a^2$ when $f^2=a^2-b^2$).
+  \item Orthogonal tangents $uX + vY = h_1$, $-vX + uY = h_2$ with $h_1^2 = a^2 u^2 + b^2 v^2$ and $h_2^2 = a^2 v^2 + b^2 u^2$ meet at $(X_m, Y_m, D_m)$ ($D_m = u^2+v^2$) obeying $X_m^2 + Y_m^2 = (a^2+b^2)D_m^2$ (Monge director circle).
+  \item Parabola tangents $t_k Y = X + pt_k^2$ ($k=1,2$) meet at $(pt_1 t_2, p(t_1+t_2))$, yielding the directrix $X=-p$ when $t_1 t_2 = -1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Tusi Couple Collinearity and Epicycloid Speed-Squared Law]\label{thm:tusi}
+\textup{(\codetbl{tusi_couple_collinearity_and_cycloid_speed_law})} For $R = 2r$, the hypocycloid $((R-r)c + rc, (R-r)s - rs)$ collapses identically to the diameter $(2rc, 0)$ ($y \equiv 0$, al-Tusi's couple~\cite{Ragep1993}). Moreover, for any two circle directions $(c_A, s_A), (c_B, s_B)$ with $c_A^2+s_A^2 = c_B^2+s_B^2 = d^2$, $(-s_A+s_B)^2 + (c_A-c_B)^2 = 2d^2 - 2(c_A c_B + s_A s_B)$.
+\end{theorem}
+
+\begin{theorem}[Farouki--Sakkalis Pythagorean-Hodograph Cubics and Rational Offsets]\label{thm:ph}
+\textup{(\codetbl{farouki_sakkalis_pythagorean_hodograph_cubics_and_offset})} For arbitrary $u_0, u_1, v_0, v_1, t, d_{\mathrm{off}} \in \mathbb{Z}$ with $u(t) = u_0 + u_1 t$, $v(t) = v_0 + v_1 t$, $x'(t) = u(t)^2 - v(t)^2$, $y'(t) = 2u(t)v(t)$, and $\sigma(t) = u(t)^2 + v(t)^2$~\cite{FaroukiSakkalis1990,Farouki2008}:
+\begin{enumerate}
+  \item $(x')^2 + (y')^2 = \sigma^2$ and $\bigl(3(u_0^2+v_0^2)t + 3(u_0u_1+v_0v_1)t^2 + (u_1^2+v_1^2)t^3\bigr)' = 3\sigma(t)$ (exact polynomial arc-length).
+  \item $x'y'' - y'x'' = 2\sigma(u_0 v_1 - u_1 v_0)$ (inflection-free regular whenever $u_0 v_1 \neq u_1 v_0$).
+  \item The rational offset displacement $d_{\mathrm{off}}(y', -x')/\sigma$ satisfies $\|d_{\mathrm{off}}(y', -x')\|^2 = d_{\mathrm{off}}^2 \sigma^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-$d$ Frenet Normal Acceleration and Cauchy--Binet Curvature Bound]\label{thm:frenet}
+\textup{(\codetbl{all_d_frenet_normal_acceleration_and_cauchy_binet_curvature})} For every dimension $d \in \mathbb{N}$ and arbitrary velocity $v : \mathbb{N}\to\mathbb{Z}$ and acceleration $a : \mathbb{N}\to\mathbb{Z}$,
+\[
+\Bigl(\sum_{i=0}^{d-1} v_i^2\Bigr)\Bigl(\sum_{i=0}^{d-1} a_i^2\Bigr) - \Bigl(\sum_{i=0}^{d-1} v_i a_i\Bigr)^2
+= \sum_{i=0}^{d-1}\sum_{j=0}^{i-1} (v_i a_j - v_j a_i)^2 \ge 0,
+\]
+with equality iff $v_i a_j = v_j a_i$ for all $0 \le j < i < d$ (universal zero-curvature straight-line characterization in every dimension $d$).
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth,
+  height=5.6cm,
+  axis equal image,
+  xlabel={$x$},
+  ylabel={$y$},
+  title={\textbf{A.} Steiner Deltoid ($a=1$), Chord $4a$, \& Astroid},
+  xmin=-3.3, xmax=3.3,
+  ymin=-3.3, ymax=3.3,
+  grid=major,
+  grid style={dashed, gray!35},
+  legend columns=2,
+  legend style={at={(0.5,-0.26)}, anchor=north, font=\scriptsize, fill=white},
+  label style={font=\small},
+  title style={font=\small},
+  tick label style={font=\scriptsize}
+]
+\addplot[airrblue, very thick] coordinates {
+(3.0,0.0) (2.9488,0.0022333) (2.7979,0.017638) (2.5549,0.05826) (2.2321,0.13397) (1.8455,0.2516) (1.4142,0.41421) (0.9587,0.62078) (0.5,0.86603) (0.05826,1.1407) (-0.34839,1.4319) (-0.70487,1.7241) (-1.0,2.0) (-1.227,2.2417) (-1.3837,2.4319) (-1.4725,2.5549) (-1.5,2.5981) (-1.4763,2.5526) (-1.4142,2.4142) (-1.3279,2.1834) (-1.2321,1.866) (-1.1407,1.4725) (-1.0658,1.0176) (-1.017,0.51987) (-1.0,0.0) (-1.017,-0.51987) (-1.0658,-1.0176) (-1.1407,-1.4725) (-1.2321,-1.866) (-1.3279,-2.1834) (-1.4142,-2.4142) (-1.4763,-2.5526) (-1.5,-2.5981) (-1.4725,-2.5549) (-1.3837,-2.4319) (-1.227,-2.2417) (-1.0,-2.0) (-0.70487,-1.7241) (-0.34839,-1.4319) (0.05826,-1.1407) (0.5,-0.86603) (0.9587,-0.62078) (1.4142,-0.41421) (1.8455,-0.2516) (2.2321,-0.13397) (2.5549,-0.05826) (2.7979,-0.017638) (2.9488,-0.0022333) (3.0,0.0)
+};
+\addlegendentry{Deltoid}
+\addplot[airrgreen, thick, dashed] coordinates {
+(1.0,0.0) (0.99144,0.13053) (0.96593,0.25882) (0.92388,0.38268) (0.86603,0.5) (0.79335,0.60876) (0.70711,0.70711) (0.60876,0.79335) (0.5,0.86603) (0.38268,0.92388) (0.25882,0.96593) (0.13053,0.99144) (0.0,1.0) (-0.13053,0.99144) (-0.25882,0.96593) (-0.38268,0.92388) (-0.5,0.86603) (-0.60876,0.79335) (-0.70711,0.70711) (-0.79335,0.60876) (-0.86603,0.5) (-0.92388,0.38268) (-0.96593,0.25882) (-0.99144,0.13053) (-1.0,0.0) (-0.99144,-0.13053) (-0.96593,-0.25882) (-0.92388,-0.38268) (-0.86603,-0.5) (-0.79335,-0.60876) (-0.70711,-0.70711) (-0.60876,-0.79335) (-0.5,-0.86603) (-0.38268,-0.92388) (-0.25882,-0.96593) (-0.13053,-0.99144) (0.0,-1.0) (0.13053,-0.99144) (0.25882,-0.96593) (0.38268,-0.92388) (0.5,-0.86603) (0.60876,-0.79335) (0.70711,-0.70711) (0.79335,-0.60876) (0.86603,-0.5) (0.92388,-0.38268) (0.96593,-0.25882) (0.99144,-0.13053) (1.0,0.0)
+};
+\addlegendentry{Incircle}
+\addplot[airrred, very thick, mark=*, mark size=1.4pt] coordinates {
+(2.2321,-0.13397) (0.5,0.86603) (-1.2321,1.866)
+};
+\addlegendentry{Chord $4a$}
+\addplot[airrpurple, thick, dashdotted] coordinates {
+(3.0,0.0) (2.9237,0.0066714) (2.7037,0.052013) (2.3657,0.16813) (1.9486,0.375) (1.498,0.6768) (1.0607,1.0607) (0.6768,1.498) (0.375,1.9486) (0.16813,2.3657) (0.052013,2.7037) (0.0066714,2.9237) (0.0,3.0) (-0.0066714,2.9237) (-0.052013,2.7037) (-0.16813,2.3657) (-0.375,1.9486) (-0.6768,1.498) (-1.0607,1.0607) (-1.498,0.6768) (-1.9486,0.375) (-2.3657,0.16813) (-2.7037,0.052013) (-2.9237,0.0066714) (-3.0,0.0) (-2.9237,-0.0066714) (-2.7037,-0.052013) (-2.3657,-0.16813) (-1.9486,-0.375) (-1.498,-0.6768) (-1.0607,-1.0607) (-0.6768,-1.498) (-0.375,-1.9486) (-0.16813,-2.3657) (-0.052013,-2.7037) (-0.0066714,-2.9237) (0.0,-3.0) (0.0066714,-2.9237) (0.052013,-2.7037) (0.16813,-2.3657) (0.375,-1.9486) (0.6768,-1.498) (1.0607,-1.0607) (1.498,-0.6768) (1.9486,-0.375) (2.3657,-0.16813) (2.7037,-0.052013) (2.9237,-0.0066714) (3.0,0.0)
+};
+\addlegendentry{Astroid}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth,
+  height=5.6cm,
+  axis equal image,
+  xlabel={$x$},
+  ylabel={$y$},
+  title={\textbf{B.} Lima\c{c}on Morphology $r = b + \cos\theta$},
+  xmin=-1.3, xmax=3.3,
+  ymin=-2.4, ymax=2.4,
+  grid=major,
+  grid style={dashed, gray!35},
+  legend columns=2,
+  legend style={at={(0.5,-0.26)}, anchor=north, font=\scriptsize, fill=white},
+  label style={font=\small},
+  title style={font=\small},
+  tick label style={font=\scriptsize}
+]
+\addplot[airrred, thick, dashed] coordinates {
+(1.5,0.0) (1.4787,0.19467) (1.416,0.37941) (1.3155,0.5449) (1.183,0.68301) (1.0261,0.78734) (0.85355,0.85355) (0.67497,0.87964) (0.5,0.86603) (0.33779,0.81549) (0.1964,0.73296) (0.0823,0.62513) (0.0,0.5) (-0.048226,0.36631) (-0.062422,0.23296) (-0.044895,0.10839) (0.0,0.0) (0.06621,-0.086286) (0.14645,-0.14645) (0.23273,-0.17858) (0.31699,-0.18301) (0.39161,-0.16221) (0.45005,-0.12059) (0.48724,-0.064146) (0.5,0.0) (0.48724,0.064146) (0.45005,0.12059) (0.39161,0.16221) (0.31699,0.18301) (0.23273,0.17858) (0.14645,0.14645) (0.06621,0.086286) (0.0,0.0) (-0.044895,-0.10839) (-0.062422,-0.23296) (-0.048226,-0.36631) (0.0,-0.5) (0.0823,-0.62513) (0.1964,-0.73296) (0.33779,-0.81549) (0.5,-0.86603) (0.67497,-0.87964) (0.85355,-0.85355) (1.0261,-0.78734) (1.183,-0.68301) (1.3155,-0.5449) (1.416,-0.37941) (1.4787,-0.19467) (1.5,0.0)
+};
+\addlegendentry{$b=0.5$ (loop)}
+\addplot[airrblue, very thick] coordinates {
+(2.0,0.0) (1.9744,0.25994) (1.8989,0.50882) (1.7774,0.73624) (1.616,0.93301) (1.4228,1.0917) (1.2071,1.2071) (0.97935,1.2763) (0.75,1.299) (0.52913,1.2774) (0.32581,1.2159) (0.14756,1.1209) (0.0,1.0) (-0.11349,0.86204) (-0.19183,0.71593) (-0.23624,0.57033) (-0.25,0.43301) (-0.23817,0.31039) (-0.20711,0.20711) (-0.16394,0.1258) (-0.11603,0.066987) (-0.070326,0.02913) (-0.032913,0.008819) (-0.0084819,0.0011167) (0.0,0.0) (-0.0084819,-0.0011167) (-0.032913,-0.008819) (-0.070326,-0.02913) (-0.11603,-0.066987) (-0.16394,-0.1258) (-0.20711,-0.20711) (-0.23817,-0.31039) (-0.25,-0.43301) (-0.23624,-0.57033) (-0.19183,-0.71593) (-0.11349,-0.86204) (0.0,-1.0) (0.14756,-1.1209) (0.32581,-1.2159) (0.52913,-1.2774) (0.75,-1.299) (0.97935,-1.2763) (1.2071,-1.2071) (1.4228,-1.0917) (1.616,-0.93301) (1.7774,-0.73624) (1.8989,-0.50882) (1.9744,-0.25994) (2.0,0.0)
+};
+\addlegendentry{$b=1.0$ (cusp)}
+\addplot[airrgreen, thick] coordinates {
+(2.5,0.0) (2.4701,0.3252) (2.3819,0.63823) (2.2394,0.92758) (2.049,1.183) (1.8194,1.3961) (1.5607,1.5607) (1.2837,1.673) (1.0,1.7321) (0.72047,1.7394) (0.45522,1.6989) (0.21283,1.6166) (0.0,1.5) (-0.17875,1.3578) (-0.32124,1.1989) (-0.42758,1.0323) (-0.5,0.86603) (-0.54255,0.70707) (-0.56066,0.56066) (-0.56062,0.43018) (-0.54904,0.31699) (-0.53227,0.22047) (-0.51588,0.13823) (-0.5042,0.06638) (-0.5,0.0) (-0.5042,-0.06638) (-0.51588,-0.13823) (-0.53227,-0.22047) (-0.54904,-0.31699) (-0.56062,-0.43018) (-0.56066,-0.56066) (-0.54255,-0.70707) (-0.5,-0.86603) (-0.42758,-1.0323) (-0.32124,-1.1989) (-0.17875,-1.3578) (0.0,-1.5) (0.21283,-1.6166) (0.45522,-1.6989) (0.72047,-1.7394) (1.0,-1.7321) (1.2837,-1.673) (1.5607,-1.5607) (1.8194,-1.3961) (2.049,-1.183) (2.2394,-0.92758) (2.3819,-0.63823) (2.4701,-0.3252) (2.5,0.0)
+};
+\addlegendentry{$b=1.5$ (dimple)}
+\addplot[airrpurple, thick, dashdotted] coordinates {
+(3.0,0.0) (2.9659,0.39046) (2.8649,0.76764) (2.7013,1.1189) (2.4821,1.433) (2.2161,1.7005) (1.9142,1.9142) (1.5881,2.0697) (1.25,2.1651) (0.91181,2.2013) (0.58463,2.1819) (0.27809,2.1123) (0.0,2.0) (-0.24402,1.8535) (-0.45065,1.6819) (-0.61892,1.4942) (-0.75,1.299) (-0.84693,1.1037) (-0.91421,0.91421) (-0.9573,0.73456) (-0.98205,0.56699) (-0.99421,0.41181) (-0.99884,0.26764) (-0.99993,0.13164) (-1.0,0.0) (-0.99993,-0.13164) (-0.99884,-0.26764) (-0.99421,-0.41181) (-0.98205,-0.56699) (-0.9573,-0.73456) (-0.91421,-0.91421) (-0.84693,-1.1037) (-0.75,-1.299) (-0.61892,-1.4942) (-0.45065,-1.6819) (-0.24402,-1.8535) (0.0,-2.0) (0.27809,-2.1123) (0.58463,-2.1819) (0.91181,-2.2013) (1.25,-2.1651) (1.5881,-2.0697) (1.9142,-1.9142) (2.2161,-1.7005) (2.4821,-1.433) (2.7013,-1.1189) (2.8649,-0.76764) (2.9659,-0.39046) (3.0,0.0)
+};
+\addlegendentry{$b=2.0$ (flat)}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{High-precision diagnostic plots computed verbatim by \texttt{compute\_fig1\_coords.py} (35-digit \texttt{mpmath}, 346 points verified in CI). \textbf{Panel~A:} Steiner's 3-cusped Deltoid ($a=1$, Theorem~\ref{thm:deltoid}), its inscribed unit circle $x^2+y^2=1$, the exact Steiner tangent chord at $\alpha=\pi/6$ of length $4a=4$ whose midpoint $(0.5, 0.86603)$ lies on the inscribed circle, and the 4-cusped Astroid ($a=3$, Theorem~\ref{thm:astroid}) sharing cusp $(3,0)$. \textbf{Panel~B:} Lima\c{c}on of Pascal morphological transition $r(\theta) = b + \cos\theta$ ($a=1$, Theorem~\ref{thm:limacon}) illustrating the inner loop ($b=0.5$), Cardioid cusp ($b=1.0$, Theorem~\ref{thm:cardioid}), dimpled non-convex regime ($b=1.5$), and flat-dimple convex boundary ($b=2.0$).}
+\label{fig:curves}
+\end{figure}
+\FloatBarrier
+
+\section{Formal Verification Audit and Scope Boundary}\label{sec:scope}
+
+All 26 theorems are formalized standalone in zero-Mathlib Lean~4.36.0 (\code{lean/ClassicalAlgebraicCurvesGeometry.lean}, \code{-DwarningAsError=true}) and audited 1:1 in \code{lean/AuditAxioms.lean} (core axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound} only; zero \code{sorry}, zero \code{native_decide}, zero dead private lemmas). Exact symbolic and unit-test verification is provided by \code{scripts/verify_zero_float.py} and \code{tests/test_classical_algebraic_curves.py}, both enforced by an AST zero-float and zero-division gate banning every \code{/} and \code{/=} operator, float/complex literal, negative exponent, and numerical solver, while CI also checks verbatim match of all 346 Figure~\ref{fig:curves} coordinates.
+
+\begin{remark}[Scope Boundary and Real-Extension Lifting]\label{rem:scope}
+The Lean~4.36.0 kernel works natively over $\mathbb{Z}$ with zero Mathlib dependency. Every equality in Theorems~\ref{thm:folium}--\ref{thm:frenet} is a universal polynomial identity over $\mathbb{Z}$, hence holds identically in every commutative ring (in particular $\mathbb{R}$ and $\mathbb{C}$). Every inequality and biconditional (Theorems~\ref{thm:folium} and~\ref{thm:frenet}) uses purely ordered-domain reasoning (explicit squares and non-negative finite sums) with zero reliance on integer discreteness, hence lifts directly to any ordered field including $\mathbb{R}$. Geometric interpretations noted in prose rely on standard external bridge steps outside the Lean $\mathbb{Z}$-kernel: nonzero-denominator division for rational coordinates $(x/d, y/d)$ and slopes (Theorems~\ref{thm:folium}--\ref{thm:monge}, \ref{thm:ph}), substituting $(c,s,d)=(\cos\theta,\sin\theta,1)$ or $(1-t^2,2t,1+t^2)$ with $t=\tan(\theta/2)$ to connect rational formulas to trigonometric angles (Theorems~\ref{thm:maclaurin}, \ref{thm:limacon}, \ref{thm:conchoid}--\ref{thm:nephdelt}, \ref{thm:monge}--\ref{thm:tusi}), real square roots for Euclidean lengths and osculating radii (Theorems~\ref{thm:tschirnhausen}, \ref{thm:cardioid}, \ref{thm:conchoid}, \ref{thm:deltoid}, \ref{thm:astroid}, \ref{thm:ellipseev}--\ref{thm:univev}, \ref{thm:ph}--\ref{thm:frenet}), and standard real-calculus differentiation/discriminant root-count interpretations (Theorems~\ref{thm:agnesi}, \ref{thm:tschirnhausen}, \ref{thm:gerono}--\ref{thm:limacon}, \ref{thm:deltoid}, \ref{thm:astroid}--\ref{thm:nephdelt}, \ref{thm:envelope}, \ref{thm:ph}). Conversely, we do \emph{not} formalize transcendental curve integrals (elliptic arc-length of the lemniscate or ellipse), real-analytic topology of singularities, or Pl\"ucker class-degree duality over algebraically closed fields.
+\end{remark}
+
+\begin{longtable}{@{}r >{\raggedright\arraybackslash}p{7.8cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\caption{Complete 1:1 Verification Matrix matching Theorems~1--26 to the standalone Lean~4.36.0 module (26/26 core-axiom audited, zero Mathlib).}\label{tab:audit}\\
+\toprule
+\textbf{\#} & \textbf{Lean~4.36.0 Theorem Identifier} & \textbf{Domain} & \textbf{Exact Algebraic Certificate} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Lean~4.36.0 Theorem Identifier} & \textbf{Domain} & \textbf{Exact Algebraic Certificate} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\scriptsize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+1  & \codetbl{folium_of_descartes_parametrization_asymptote_and_abel_collinearity} & $\mathbb{Z}^5$ ($a\ge 0$) & Cubic, asymp.\ $\ge 0$, $t_1t_2t_3=-1$ \\
+2  & \codetbl{cissoid_of_diocles_parabola_pedal_and_cube_duplication} & $a,t\in\mathbb{Z}$ & Cubic, pedal, $t^3=2$ \\
+3  & \codetbl{right_strophoid_hyperbola_inversion_and_orthogonal_focal_chord} & $a,t\in\mathbb{Z}$ & Inversion + orth.\ focal chord \\
+4  & \codetbl{witch_of_agnesi_inflection_and_circle_chord_law} & $a,t\in\mathbb{Z}$ & Inflection $3t^2=1$, $y=3a/2$ \\
+5  & \codetbl{tschirnhausen_cubic_pythagorean_arclength_and_node} & $a,t\in\mathbb{Z}$ & Cubic + PH speed + node \\
+6  & \codetbl{maclaurin_trisectrix_exact_triple_angle_tangent_law} & $a,t\in\mathbb{Z}$ & Cubic + $\tan 3\theta$ chord \\
+7  & \codetbl{lemniscate_of_bernoulli_parametrization_bipolar_and_inversion} & $\mathbb{Z}^5$ & Quartic, $d_1^2d_2^2=c^4$, inv. \\
+8  & \codetbl{lemniscate_of_gerono_parametrization_and_orthogonal_node} & $a,t\in\mathbb{Z}$ & Quartic + slopes $\pm 1$ \\
+9  & \codetbl{cardioid_constant_cusp_chord_and_orthogonal_tangents} & $a,t\in\mathbb{Z}$ & Chord $2a$ + orth.\ tangents \\
+10 & \codetbl{pascal_limacon_circle_pedal_and_dimple_transition} & $a,b,t\in\mathbb{Z}$ & Pedal + $b=a,2a$ transition \\
+11 & \codetbl{conchoid_of_nicomedes_quartic_and_constant_asymptote_segment} & $a,b,t\in\mathbb{Z}$ & Quartic + segment $b$ \\
+12 & \codetbl{steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality} & $a,t\in\mathbb{Z}$ & Quartic, $4a$ chord, $\perp$ tang. \\
+13 & \codetbl{bifolium_and_kampyle_of_eudoxus_quartic_identities} & $a,t\in\mathbb{Z}$ & Bifolium + Kampyle quartics \\
+14 & \codetbl{astroid_sextic_sliding_ladder_envelope_and_arclength} & $a,t\in\mathbb{Z}$ & Sextic, ladder $a$, PH speed \\
+15 & \codetbl{nephroid_sextic_and_coffee_cup_catacaustic} & $a,t\in\mathbb{Z}$ & Sextic + mirror catacaustic \\
+16 & \codetbl{ellipse_evolute_stretched_astroid_lame_duality} & $a,b,t\in\mathbb{Z}$ & Stretched astroid + radius \\
+17 & \codetbl{parabola_evolute_neile_semicubical_and_normal_discriminant} & $p,t,X_q,Y_q$ & Neile cubic + 3-normal disc. \\
+18 & \codetbl{cardioid_evolute_self_similarity_scaling_law} & $a,t\in\mathbb{Z}$ & $-1/3$-scaled cardioid evolute \\
+19 & \codetbl{nephroid_and_deltoid_evolute_self_similarity_laws} & $a,t\in\mathbb{Z}$ & $1/2$ Nephroid + $3\times$ Deltoid \\
+20 & \codetbl{universal_rational_evolute_orthogonality_and_osculating_radius} & $\mathbb{Z}^6$ & $(E-\kappa P)\perp P'$, $s^3$ \\
+21 & \codetbl{universal_pedal_orthogonality_and_distance_law} & $\mathbb{Z}^6$ & Tangent, $\perp$, distance law \\
+22 & \codetbl{universal_quadratic_line_family_envelope_and_contact} & $\mathbb{Z}^{10}$ & $B^2-4AC=0$ + order-2 contact \\
+23 & \codetbl{conic_focal_pedal_auxiliary_and_monge_orthoptic_circle} & $\mathbb{Z}^{11}$ & Aux.\ circle + Monge $a^2+b^2$ \\
+24 & \codetbl{tusi_couple_collinearity_and_cycloid_speed_law} & $\mathbb{Z}^8$ & Tusi $y=0$ + cycloid speed \\
+25 & \codetbl{farouki_sakkalis_pythagorean_hodograph_cubics_and_offset} & $\mathbb{Z}^6$ & PH arc-length, $\kappa$, offset \\
+26 & \codetbl{all_d_frenet_normal_acceleration_and_cauchy_binet_curvature} & $\forall d\in\mathbb{N}$ & Cauchy--Binet SOS + geodesic \\
+\end{longtable}
+
+\paragraph{Acknowledgments and Verification Provenance.}
+This research was directed by Lluis Eriksson using Google Antigravity agentic workflows for algebraic synthesis, Lean~4.36.0 proof engineering, and symbolic validation. All 26 theorems are independently machine-checked by the standalone Lean~4.36.0 kernel (\code{-DwarningAsError=true}) and by the zero-float SymPy/\code{pytest} artifact suite archived at \url{https://github.com/lluiseriksson/exact-classical-algebraic-curves-evolutes-pedals-envelopes}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

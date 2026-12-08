@@ -1,0 +1,7 @@
+name = "ClassicalAlgebraicCurvesGeometry"
+version = "1.0.0"
+defaultTargets = ["ClassicalAlgebraicCurvesGeometry"]
+
+[[lean_lib]]
+name = "ClassicalAlgebraicCurvesGeometry"
+moreLeanArgs = ["-DwarningAsError=true"]
