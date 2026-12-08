@@ -65,10 +65,9 @@ jobs:
               for key in ("deltoid_a1:", "inscribed_circle:", "steiner_chord_pi6:", "astroid_a3:",
                           "limacon_b05:", "cardioid_b10:", "limacon_b15:", "limacon_b20:"):
                   if line.startswith(key):
-                      pts = line.split(":", 1)[1].strip().split()
-                      for pt in pts:
-                          assert pt in tex, f"Missing Figure 1 coordinate {pt} for {key} in paper/main.tex"
-                      checked += len(pts)
+                      series = line.split(":", 1)[1].strip()
+                      assert series in tex, f"Missing exact verbatim Figure 1 series for {key} in paper/main.tex"
+                      checked += len(series.split())
           assert checked == 7 * 49 + 3, f"Unexpected coordinate count: {checked}"
-          print(f"FIG1_COORDS_VERBATIM_MATCH_VERIFIED ({checked} points)")
+          print(f"FIG1_COORDS_VERBATIM_MATCH_VERIFIED ({checked} points across 8 exact series)")
           PY

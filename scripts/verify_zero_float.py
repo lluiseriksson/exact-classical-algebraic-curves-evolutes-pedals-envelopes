@@ -97,10 +97,7 @@ def verify_section2_rational_cubics() -> dict[str, object]:
     # Cleared: X_inv = 2*a^2*x3*d3, Y_inv = 2*a^2*y3*d3, D_inv = x3^2 + y3^2
     Xinv, Yinv, Dinv = 2 * a**2 * x3 * d3, 2 * a**2 * y3 * d3, x3**2 + y3**2
     assert sp.expand(Xinv**2 - Yinv**2 + 2 * a * Xinv * Dinv) == 0
-    # Orthogonal focal chord through F = (-a, 0): P(t) and P(-1/t) (cleared by t^2)
-    x3b, y3b, d3b = a * (1 - t**2), -a * t * (1 - t**2), 1 + t**2
-    # Wait: at s = -1/t, (s^2-1)/(s^2+1) = (1-t^2)/(1+t^2), s*(s^2-1)/(s^2+1) = -(1-t^2)/(t*(1+t^2)):
-    # Multiply by t: x3p = a*t*(1-t^2), y3p = -a*(1-t^2), d3p = t*(1+t^2)
+    # Orthogonal focal chord through F = (-a, 0): P(t) and P(-1/t) cleared by t*(1+t^2)
     x3p, y3p, d3p = a * t * (1 - t**2), -a * (1 - t**2), t * (1 + t**2)
     assert sp.expand(x3p * (x3p**2 + y3p**2) - a * d3p * (y3p**2 - x3p**2)) == 0
     assert sp.expand(x3 * x3p + y3 * y3p) == 0  # P(t) perp P(-1/t) at node O!
@@ -108,11 +105,9 @@ def verify_section2_rational_cubics() -> dict[str, object]:
 
     # Thm 4: Witch of Agnesi y*(x^2 + 4a^2) = 8a^3, exact inflection 3t^2 = 1, & circle-chord law
     d4 = 1 + t**2
-    x4, y4 = 2 * a * t * d4, 2 * a  # affine (x4/d4, y4/d4) = (2at, 2a/(1+t^2))
+    y4 = 2 * a  # affine (x, y/d) = (2at, 2a/(1+t^2))
     assert sp.expand(y4 * ((2 * a * t) ** 2 + 4 * a**2) - 8 * a**3 * d4) == 0
-    # Exact 2nd derivative numerator of y(t) = 2a/(1+t^2): d^2/dt^2 = 4a*(3t^2 - 1)/(1+t^2)^3
-    y_t = 2 * a * (1 + t**2) ** 0  # compute via quotient rule symbolically without '/'
-    # For f = u/v with u=2a, v=1+t^2: f' = (u'v - uv')/v^2 = -4at/v^2; f'' = (-4a*v^2 - (-4at)*(2v*2t))/v^4 = 4a*(3t^2-1)/v^3
+    # Exact 2nd derivative numerator of y(t) = 2a/(1+t^2) via quotient rule without '/'
     u_a, v_a = 2 * a, 1 + t**2
     vp_a, vpp_a = sp.diff(v_a, t), sp.diff(v_a, t, 2)
     num_ypp = sp.expand(u_a * (2 * vp_a**2 - v_a * vpp_a))
@@ -152,7 +147,6 @@ def verify_section2_rational_cubics() -> dict[str, object]:
 def verify_section3_classical_quartics() -> dict[str, object]:
     """Theorems 7-13: Bernoulli & Gerono Lemniscates, Cardioid, Limacon, Conchoid, Steiner Deltoid, Bifolium/Kampyle."""
     a, b, c, t, x, y = sp.symbols("a b c t x y")
-    u, v = sp.symbols("u v")  # unit circle parameters c_u, s_u via (1-u^2, 2u, 1+u^2) or polynomial mod c^2+s^2=1
 
     # Thm 7: Lemniscate of Bernoulli (x^2+y^2)^2 = a^2*(x^2-y^2), bipolar product d1^2*d2^2 = c^4, hyperbola inversion
     x7, y7, d7 = a * t * (1 + t**2), a * t * (1 - t**2), 1 + t**4
@@ -175,6 +169,9 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     assert sp.expand((tx8**2 - ty8**2).subs(t, -1)) == 0
     # Exact factor: tx8 - ty8 at t=1 is 0 (slope +1), tx8 + ty8 at t=-1 is 0 (slope -1)
     assert sp.expand((tx8 - ty8).subs(t, 1)) == 0 and sp.expand((tx8 + ty8).subs(t, -1)) == 0
+    # Cross-check exact equality with Lean Theorem 8 formulas:
+    assert sp.expand(tx8 - (-4 * a * t * (1 + t**2) ** 2)) == 0
+    assert sp.expand(ty8 - (2 * a * (1 + t**2) * (1 - 6 * t**2 + t**4))) == 0
 
     # Thm 9: Cardioid (x^2+y^2 - a*x)^2 = a^2*(x^2+y^2), constant cusp-chord 2a, orthogonal tangents, circle pedal
     d9 = (1 + t**2) ** 2
@@ -193,6 +190,11 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     tx9b = sp.expand(sp.diff(x9b, t) * d9 - x9b * sp.diff(d9, t))
     ty9b = sp.expand(sp.diff(y9b, t) * d9 - y9b * sp.diff(d9, t))
     assert sp.expand(tx9 * tx9b + ty9 * ty9b) == 0
+    # Cross-check exact equality with Lean Theorem 9 cleared tangent formulas:
+    assert sp.expand(tx9 - (4 * a * t * (1 + t**2) * (t**2 - 3))) == 0
+    assert sp.expand(ty9 - (4 * a * (1 + t**2) * (1 - 3 * t**2))) == 0
+    assert sp.expand(tx9b - (4 * a * t * (1 + t**2) * (3 * t**2 - 1))) == 0
+    assert sp.expand(ty9b - (4 * a * t**2 * (1 + t**2) * (t**2 - 3))) == 0
 
     # Thm 10: Pascal Limacon (x^2+y^2 - a*x)^2 = b^2*(x^2+y^2), circle pedal, & cusp/dimple transition
     d10 = (1 + t**2) ** 2
@@ -208,13 +210,11 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     # Compute cleared curvature numerator kappa_num(t) at t=0 for (b - a*cos):
     r10m = b * (1 + t**2) - a * (1 - t**2)
     xm, ym = r10m * (1 - t**2), 2 * t * r10m
-    # Affine derivative at t=0: (xm/d10)'(0) = 0, (ym/d10)'(0) = 2*(b-a),
-    # (xm/d10)''(0) = 2*(2a - b) * 2 = 4*(2a - b) -> Wait check exact value!
-    dxm_0 = sp.diff(xm * d10 - xm.subs(t, 0) * d10, t)  # compute cleanly via Taylor at t=0!
-    # Expand xm = (b-a) + (2a - b + ...)? Let's expand xm - (b-a)*d10:
-    # d10 = 1 + 2t^2 + t^4; xm = ((b-a) + (b+a)t^2)(1-t^2) = (b-a) + 2a*t^2 - (b+a)*t^4
-    # So xm - (b-a)*d10 = 2*(2a - b)*t^2 - 2b*t^4 => x''(0) = 4*(2a - b), y'(0) = 2*(b - a)!!
+    # Expand xm - (b-a)*d10 and ym around t = 0:
+    # xm - (b-a)*d10 = 2*(2a - b)*t^2 - 2b*t^4 => x''(0) = 4*(2a - b)
+    # ym = 2*(b - a)*t + 2*(b + a)*t^3 => y'(0) = 2*(b - a) (vanishes at cusp b = a!)
     assert sp.expand(xm - (b - a) * d10 - (2 * (2 * a - b) * t**2 - 2 * b * t**4)) == 0
+    assert sp.expand(ym - (2 * (b - a) * t + 2 * (b + a) * t**3)) == 0
     # Hence curvature numerator at theta=pi is proportional to (b - a)*(b - 2a): cusp at b=a, flat dimple at b=2a!
 
     # Thm 11: Conchoid of Nicomedes (x - a)^2*(x^2+y^2) = b^2*x^2 & constant segment b from asymptote x = a
@@ -276,12 +276,38 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     assert sp.expand(Mx12**2 + My12**2 - 4 * a**2 * DQ**2) == 0
     # Tangents at Q1 (phi=-alpha) and Q2 (phi=pi-alpha) have normals (sin(-alpha/2), cos(-alpha/2)) and (sin((pi-alpha)/2), cos((pi-alpha)/2)):
     # Since (pi-alpha)/2 - (-alpha/2) = pi/2, tangents at Q1 and Q2 are STRICTLY ORTHOGONAL!
-    # Check explicitly via cleared derivatives of Q1(t) and Q2(t):
+    # Check Steiner deltoid quartic at P = P(2*alpha) as well:
+    assert sp.expand(
+        (Px12**2 + Py12**2) ** 2
+        + 18 * a**2 * D12**2 * (Px12**2 + Py12**2)
+        - 8 * a * D12 * (Px12**3 - 3 * Px12 * Py12**2)
+        - 27 * a**4 * D12**4
+    ) == 0
+    # Check explicitly via cleared derivatives of Q1(t), Q2(t), and P(t), and cross-check Lean's angular tangent formulas!
     tQ1x = sp.expand(sp.diff(Q1x, t) * DQ - Q1x * sp.diff(DQ, t))
     tQ1y = sp.expand(sp.diff(Q1y, t) * DQ - Q1y * sp.diff(DQ, t))
     tQ2x = sp.expand(sp.diff(Q2x, t) * DQ - Q2x * sp.diff(DQ, t))
     tQ2y = sp.expand(sp.diff(Q2y, t) * DQ - Q2y * sp.diff(DQ, t))
+    tPx_diff = sp.expand(sp.diff(Px12, t) * D12 - Px12 * sp.diff(D12, t))
+    tPy_diff = sp.expand(sp.diff(Py12, t) * D12 - Py12 * sp.diff(D12, t))
     assert sp.expand(tQ1x * tQ2x + tQ1y * tQ2y) == 0
+    # Exact Lean Theorem 12 angular tangent vectors T1 = P'(-alpha), T2 = P'(pi-alpha), TP = P'(2*alpha):
+    tQ1x_lean, tQ1y_lean = 2 * a * (sn * dcs + s2), 2 * a * (cs * dcs - c2)
+    tQ2x_lean, tQ2y_lean = 2 * a * (-sn * dcs + s2), 2 * a * (-cs * dcs - c2)
+    tPx_lean, tPy_lean = 2 * a * (-s2 * dcs**2 - s4), 2 * a * (c2 * dcs**2 - c4)
+    assert sp.expand(tQ1x * tQ1y_lean - tQ1y * tQ1x_lean) == 0
+    assert sp.expand(tQ2x * tQ2y_lean - tQ2y * tQ2x_lean) == 0
+    assert sp.expand(tPx_diff * tPy_lean - tPy_diff * tPx_lean) == 0
+    assert sp.expand(tQ1x_lean * tQ2x_lean + tQ1y_lean * tQ2y_lean) == 0
+    assert sp.expand(sn * tPx_lean + cs * tPy_lean) == 0
+    # Implicit deltoid quartic gradient orthogonality grad F · T = 0 at Q1, Q2, and P:
+    def deltoid_grad_dot(X, Y, D, tx, ty):
+        Fx = 4 * X * (X**2 + Y**2) + 36 * a**2 * D**2 * X - 24 * a * D * (X**2 - Y**2)
+        Fy = 4 * Y * (X**2 + Y**2) + 36 * a**2 * D**2 * Y + 48 * a * D * X * Y
+        return sp.expand(Fx * tx + Fy * ty)
+    assert deltoid_grad_dot(Q1x, Q1y, DQ, tQ1x_lean, tQ1y_lean) == 0
+    assert deltoid_grad_dot(Q2x, Q2y, DQ, tQ2x_lean, tQ2y_lean) == 0
+    assert deltoid_grad_dot(Px12, Py12, D12, tPx_lean, tPy_lean) == 0
 
     # Thm 13: Bifolium (x^2+y^2)^2 = a*x^2*y & Kampyle of Eudoxus x^4 = a^2*(x^2+y^2)
     # Bifolium: x = a*s*c^3, y = a*s^2*c^2 with c = 1-t^2, s = 2t, d = 1+t^2 (denom d^4):
@@ -304,7 +330,7 @@ def verify_section3_classical_quartics() -> dict[str, object]:
 
 def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     """Theorems 14-19: Astroid, Nephroid Coffee-Cup Caustic, Ellipse/Parabola/Cardioid/Nephroid/Deltoid Evolutes."""
-    a, b, p, t, c, s = sp.symbols("a b p t c s")
+    a, b, p, t = sp.symbols("a b p t")
     cs, sn, d = 1 - t**2, 2 * t, 1 + t**2  # cs^2 + sn^2 = d^2
 
     # Thm 14: Astroid (x^2+y^2-a^2)^3 + 27*a^2*x^2*y^2 = 0, sliding-ladder envelope, & rational arc-length
@@ -334,6 +360,10 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     tx15 = sp.expand(sp.diff(x15, t) * d15 - x15 * sp.diff(d15, t))
     ty15 = sp.expand(sp.diff(y15, t) * d15 - y15 * sp.diff(d15, t))
     assert sp.expand(tx15 * ry15 - ty15 * rx15) == 0
+    # Cross-check Lean Theorem 15 angular derivative (dpx, dpy) is strictly collinear with (tx15, ty15):
+    dpx15 = 6 * a * (-sn * d**2 + sn * (3 * cs**2 - sn**2))
+    dpy15 = 6 * a * (cs * d**2 - cs * (cs**2 - 3 * sn**2))
+    assert sp.expand(tx15 * dpy15 - ty15 * dpx15) == 0
 
     # Thm 16: Ellipse Evolute = Stretched Astroid (Lame Duality)
     # Ellipse P = (a*cs/d, b*sn/d), k = a^2 - b^2; Evolute E = (k*cs^3/(a*d^3), -k*sn^3/(b*d^3))
@@ -389,6 +419,10 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     # Verify (3*E - 3*P) perp P':
     dEx18, dEy18 = Ex18 - 3 * Px18, Ey18 - 3 * Py18
     Pxp18, Pyp18 = 2 * a * (-sn * d + s2_18), 2 * a * (cs * d - c2_18)  # d/dtheta(P) * d^2
+    # Cross-check (Pxp18, Pyp18) collinear with sp.diff(P/d^2, t):
+    tx18_diff = sp.expand(sp.diff(Px18, t) * d**2 - Px18 * sp.diff(d**2, t))
+    ty18_diff = sp.expand(sp.diff(Py18, t) * d**2 - Py18 * sp.diff(d**2, t))
+    assert sp.expand(tx18_diff * Pyp18 - ty18_diff * Pxp18) == 0
     assert sp.expand(dEx18 * Pxp18 + dEy18 * Pyp18) == 0
     # Verify exact osculating radius formula: kappa_num * (3*E - 3*P) = 3 * |P'|^2 * (-P'y, P'x)!
     # With P''(theta)*d^2 = 2a*(-cs*d + 2*c2, -sn*d + 2*s2):
@@ -414,6 +448,8 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     # Nephroid P = a*(3*cs*d^2 - c3, 3*sn*d^2 - s3)/d^3; Evolute E = (a/2)*(3*cs*d^2 + c3, 3*sn*d^2 + s3)/d^3
     Npx, Npy = a * (3 * cs * d**2 - c3), a * (3 * sn * d**2 - s3)
     Nxp, Nyp = 3 * a * (-sn * d**2 + s3), 3 * a * (cs * d**2 - c3)
+    # Cross-check (Nxp, Nyp) collinear with sp.diff(Np/d^3, t):
+    assert sp.expand((sp.diff(Npx, t) * d**3 - Npx * sp.diff(d**3, t)) * Nyp - (sp.diff(Npy, t) * d**3 - Npy * sp.diff(d**3, t)) * Nxp) == 0
     Nxpp, Nypp = 3 * a * (-cs * d**2 + 3 * c3), 3 * a * (-sn * d**2 + 3 * s3)
     Nex, Ney = a * (3 * cs * d**2 + c3), a * (3 * sn * d**2 + s3)  # = 2 * d^3 * E_neph
     kapN = sp.expand(Nxp * Nypp - Nyp * Nxpp)
@@ -427,6 +463,8 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     # Notice E_delt(th + pi) = -3*a*(2*e^{i*th} + e^{-2i*th}) = -3*P(th) (3x-scaled 60-deg/180-deg rotated deltoid!!)!
     Dpx, Dpy = a * (2 * cs * d + c2_18), a * (2 * sn * d - s2_18)
     Dxp, Dyp = 2 * a * (-sn * d - s2_18), 2 * a * (cs * d - c2_18)
+    # Cross-check (Dxp, Dyp) collinear with sp.diff(Dp/d^2, t):
+    assert sp.expand((sp.diff(Dpx, t) * d**2 - Dpx * sp.diff(d**2, t)) * Dyp - (sp.diff(Dpy, t) * d**2 - Dpy * sp.diff(d**2, t)) * Dxp) == 0
     Dxpp, Dypp = 2 * a * (-cs * d - 2 * c2_18), 2 * a * (-sn * d + 2 * s2_18)
     Dex, Dey = 3 * a * (2 * cs * d - c2_18), 3 * a * (2 * sn * d + s2_18)
     kapD = sp.expand(Dxp * Dypp - Dyp * Dxpp)
@@ -472,7 +510,7 @@ def verify_section5_universal_diffgeom() -> dict[str, object]:
     # Exact cleared pedal distance law ||F - spd*O||^2 = spd * ((x-px)*yp - (y-py)*xp)^2:
     assert sp.expand((Fx - spd * px) ** 2 + (Fy - spd * py) ** 2 - spd * ((x - px) * yp - (y - py) * xp) ** 2) == 0
 
-    # Thm 22: Universal Quadratic Line-Family Envelope & Order-2 Contact
+    # Thm 22: Universal Quadratic Line-Family Envelope & First-Order (2-Point) Tangency Contact
     # Family L_t(X, Y) = t^2*L2(X,Y) + t*L1(X,Y) + L0(X,Y) = 0, where L_k = a_k*X + b_k*Y + c_k.
     a0, b0, c0, a1, b1, c1, a2, b2, c2, t = sp.symbols("a0 b0 c0 a1 b1 c1 a2 b2 c2 t")
     At = a2 * t**2 + a1 * t + a0
@@ -493,13 +531,13 @@ def verify_section5_universal_diffgeom() -> dict[str, object]:
     Bxy = a1 * Xe + b1 * Ye + c1 * De
     Cxy = a0 * Xe + b0 * Ye + c0 * De
     assert sp.expand(Bxy**2 - 4 * Axy * Cxy) == 0
-    # 3. Order-2 tangency: tangent vector (Xe'*De - Xe*De', Ye'*De - Ye*De') is orthogonal to line normal (At, Bt)!
+    # 3. Ordinary first-order (2-point) tangency: envelope tangent is orthogonal to line normal (At, Bt)!
     txe = sp.expand(sp.diff(Xe, t) * De - Xe * sp.diff(De, t))
     tye = sp.expand(sp.diff(Ye, t) * De - Ye * sp.diff(De, t))
     assert sp.expand(At * txe + Bt * tye) == 0
 
     # Thm 23: Conic Focal Pedal = Auxiliary Circle & Monge Orthoptic Director Circle (Ellipse + Parabola)
-    a, b, f, u1, u2 = sp.symbols("a b f u1 u2")
+    a, b, f = sp.symbols("a b f")
     cs, sn, d = 1 - t**2, 2 * t, 1 + t**2
     # Tangent to ellipse x^2/a^2 + y^2/b^2 = 1 at (a*cs/d, b*sn/d): b*cs*X + a*sn*Y = a*b*d
     # Foot from focus F = (f, 0) where f^2 = a^2 - b^2:

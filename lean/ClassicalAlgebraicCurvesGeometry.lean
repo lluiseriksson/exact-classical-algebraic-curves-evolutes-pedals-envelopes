@@ -320,24 +320,26 @@ theorem cardioid_constant_cusp_chord_and_orthogonal_tangents
     (ii) Exact pedal of circle `(X - a)² + Y² = b²` from origin `(0,0)`: lies on circle tangent
          `(1-t²)X + 2tY = (1+t²)r` and `(x,y) ⊥ (-2t, 1-t²)`;
     (iii) Exact Taylor cusp/dimple morphological transition at `θ = π`:
-          `x_π(t) - (b - a)(1+t²)² = 2(2a - b)t² - 2bt⁴`, identifying the cusp at `b = a`
-          and the flat-dimple inflection transition at `b = 2a`. -/
+          `x_π(t) - (b - a)(1+t²)² = 2(2a - b)t² - 2bt⁴` and `y_π(t) = 2(b - a)t + 2(b + a)t³`,
+          identifying the cusp at `b = a` (`y'_π(0) = 0`) and the flat-dimple inflection transition
+          at `b = 2a`. -/
 theorem pascal_limacon_circle_pedal_and_dimple_transition
     (a b t : Int) :
     let d := (1 + t ^ 2) ^ 2;
     let r := b * (1 + t ^ 2) + a * (1 - t ^ 2);
     let x := r * (1 - t ^ 2); let y := 2 * t * r;
     let rm := b * (1 + t ^ 2) - a * (1 - t ^ 2);
-    let xm := rm * (1 - t ^ 2);
+    let xm := rm * (1 - t ^ 2); let ym := 2 * t * rm;
     (x ^ 2 + y ^ 2 - a * x * d) ^ 2 = b ^ 2 * d ^ 2 * (x ^ 2 + y ^ 2) ∧
     (1 - t ^ 2) * x + 2 * t * y = r * d ∧
     x * (-2 * t) + y * (1 - t ^ 2) = 0 ∧
-    xm - (b - a) * d = 2 * (2 * a - b) * t ^ 2 - 2 * b * t ^ 4 := by
+    xm - (b - a) * d = 2 * (2 * a - b) * t ^ 2 - 2 * b * t ^ 4 ∧
+    ym = 2 * (b - a) * t + 2 * (b + a) * t ^ 3 := by
   dsimp only
   have hn : ((b * (1 + t ^ 2) + a * (1 - t ^ 2)) * (1 - t ^ 2)) ^ 2
           + (2 * t * (b * (1 + t ^ 2) + a * (1 - t ^ 2))) ^ 2
       = (b * (1 + t ^ 2) + a * (1 - t ^ 2)) ^ 2 * (1 + t ^ 2) ^ 2 := by grind
-  refine ⟨?_, by grind, by grind, by grind⟩
+  refine ⟨?_, by grind, by grind, by grind, by grind⟩
   rw [hn]
   have hsub : (b * (1 + t ^ 2) + a * (1 - t ^ 2)) ^ 2 * (1 + t ^ 2) ^ 2
               - a * ((b * (1 + t ^ 2) + a * (1 - t ^ 2)) * (1 - t ^ 2)) * (1 + t ^ 2) ^ 2
@@ -371,27 +373,40 @@ theorem conchoid_of_nicomedes_quartic_and_constant_asymptote_segment
 /-- **Theorem 12** (`steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality`):
     Exact certification of Jakob Steiner's (1857) 3-cusped hypocycloid (Deltoid) theorems
     for arbitrary `(c, s, d)` on the circle `c² + s² = d²` (in particular rational `(1-t², 2t, 1+t²)`):
-    (i) Quartic membership `(x²+y²)² + 18a²d⁴(x²+y²) - 8ad²(x³-3xy²) - 27a⁴d⁸ = 0` for both
-        tangent-intercept points `Q₁ = P(-α)` and `Q₂ = P(π-α)`;
-    (ii) Exact incidence of `P(2α)`, `Q₁`, and `Q₂` on the same tangent line `s X + c Y = const`;
-    (iii) **Steiner Constant Chord Length `4a`**: `‖Q₁ - Q₂‖² = 16 a² d⁴`;
-    (iv) **Inscribed-Circle Midpoint**: `‖Q₁ + Q₂‖² = 4 a² d⁴` (midpoint on `X² + Y² = a²`);
-    (v) **Orthogonal Tangents**: tangent directions at `Q₁` and `Q₂` are strictly perpendicular. -/
+    (i) Quartic membership `F(X,Y,D) = (X²+Y²)² + 18a²D²(X²+Y²) - 8aD(X³-3XY²) - 27a⁴D⁴ = 0`
+        for all three points `Q₁ = P(-α)`, `Q₂ = P(π-α)` (`D = d²`), and `P = P(2α)` (`D = d⁴`);
+    (ii) Exact implicit-quartic tangency `∇F(X,Y,D) · T = 0` for the exact angular tangent vectors
+         `T₁ = 2a(sd + s₂, cd - c₂)` at `Q₁`, `T₂ = 2a(-sd + s₂, -cd - c₂)` at `Q₂`, and
+         `T_P = 2a(-s₂ d² - s₄, c₂ d² - c₄)` at `P`, plus tangent-line alignment `s T_{Px} + c T_{Py} = 0`;
+    (iii) Exact incidence of `P(2α)`, `Q₁`, and `Q₂` on the same tangent line `s X + c Y = const`;
+    (iv) **Steiner Constant Chord Length `4a`**: `‖Q₁ - Q₂‖² = 16 a² d⁴`;
+    (v) **Inscribed-Circle Midpoint**: `‖Q₁ + Q₂‖² = 4 a² d⁴` (midpoint on `X² + Y² = a²`);
+    (vi) **Orthogonal Tangents**: `T₁ · T₂ = 0` identically. -/
 theorem steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality
     (a t : Int) :
     let cs := 1 - t ^ 2; let sn := 2 * t; let d := 1 + t ^ 2;
     let c2 := cs ^ 2 - sn ^ 2; let s2 := 2 * cs * sn;
     let c4 := c2 ^ 2 - s2 ^ 2; let s4 := 2 * c2 * s2;
-    let DQ := d ^ 2;
+    let DQ := d ^ 2; let DP := d ^ 4;
     let Px := a * (2 * c2 * d ^ 2 + c4); let Py := a * (2 * s2 * d ^ 2 - s4);
     let Q1x := a * (2 * cs * d + c2); let Q1y := a * (-2 * sn * d + s2);
     let Q2x := a * (-2 * cs * d + c2); let Q2y := a * (2 * sn * d + s2);
-    let tQ1x := 2 * a * (sn * d - s2); let tQ1y := 2 * a * (-cs * d + c2);
-    let tQ2x := 2 * a * (sn * d + s2); let tQ2y := 2 * a * (-cs * d - c2);
-    ((Q1x ^ 2 + Q1y ^ 2) ^ 2 + 18 * a ^ 2 * DQ ^ 2 * (Q1x ^ 2 + Q1y ^ 2)
-      - 8 * a * DQ * (Q1x ^ 3 - 3 * Q1x * Q1y ^ 2) - 27 * a ^ 4 * DQ ^ 4 = 0) ∧
-    ((Q2x ^ 2 + Q2y ^ 2) ^ 2 + 18 * a ^ 2 * DQ ^ 2 * (Q2x ^ 2 + Q2y ^ 2)
-      - 8 * a * DQ * (Q2x ^ 3 - 3 * Q2x * Q2y ^ 2) - 27 * a ^ 4 * DQ ^ 4 = 0) ∧
+    let tPx := 2 * a * (-s2 * d ^ 2 - s4); let tPy := 2 * a * (c2 * d ^ 2 - c4);
+    let tQ1x := 2 * a * (sn * d + s2); let tQ1y := 2 * a * (cs * d - c2);
+    let tQ2x := 2 * a * (-sn * d + s2); let tQ2y := 2 * a * (-cs * d - c2);
+    let deltoidF (X Y D : Int) :=
+      (X ^ 2 + Y ^ 2) ^ 2 + 18 * a ^ 2 * D ^ 2 * (X ^ 2 + Y ^ 2)
+        - 8 * a * D * (X ^ 3 - 3 * X * Y ^ 2) - 27 * a ^ 4 * D ^ 4;
+    let deltoidGradDot (X Y D tx ty : Int) :=
+      (4 * X * (X ^ 2 + Y ^ 2) + 36 * a ^ 2 * D ^ 2 * X - 24 * a * D * (X ^ 2 - Y ^ 2)) * tx
+        + (4 * Y * (X ^ 2 + Y ^ 2) + 36 * a ^ 2 * D ^ 2 * Y + 48 * a * D * X * Y) * ty;
+    deltoidF Q1x Q1y DQ = 0 ∧
+    deltoidF Q2x Q2y DQ = 0 ∧
+    deltoidF Px Py DP = 0 ∧
+    deltoidGradDot Q1x Q1y DQ tQ1x tQ1y = 0 ∧
+    deltoidGradDot Q2x Q2y DQ tQ2x tQ2y = 0 ∧
+    deltoidGradDot Px Py DP tPx tPy = 0 ∧
+    (sn * tPx + cs * tPy = 0) ∧
     (sn * Q1x + cs * Q1y = sn * Q2x + cs * Q2y) ∧
     (sn * Px + cs * Py = (sn * Q1x + cs * Q1y) * d ^ 2) ∧
     ((Q1x - Q2x) ^ 2 + (Q1y - Q2y) ^ 2 = 16 * a ^ 2 * DQ ^ 2) ∧
@@ -401,16 +416,26 @@ theorem steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality
   have hgen : ∀ (cs sn d : Int), cs ^ 2 + sn ^ 2 = d ^ 2 →
       let c2 := cs ^ 2 - sn ^ 2; let s2 := 2 * cs * sn;
       let c4 := c2 ^ 2 - s2 ^ 2; let s4 := 2 * c2 * s2;
-      let DQ := d ^ 2;
+      let DQ := d ^ 2; let DP := d ^ 4;
       let Px := a * (2 * c2 * d ^ 2 + c4); let Py := a * (2 * s2 * d ^ 2 - s4);
       let Q1x := a * (2 * cs * d + c2); let Q1y := a * (-2 * sn * d + s2);
       let Q2x := a * (-2 * cs * d + c2); let Q2y := a * (2 * sn * d + s2);
-      let tQ1x := 2 * a * (sn * d - s2); let tQ1y := 2 * a * (-cs * d + c2);
-      let tQ2x := 2 * a * (sn * d + s2); let tQ2y := 2 * a * (-cs * d - c2);
-      ((Q1x ^ 2 + Q1y ^ 2) ^ 2 + 18 * a ^ 2 * DQ ^ 2 * (Q1x ^ 2 + Q1y ^ 2)
-        - 8 * a * DQ * (Q1x ^ 3 - 3 * Q1x * Q1y ^ 2) - 27 * a ^ 4 * DQ ^ 4 = 0) ∧
-      ((Q2x ^ 2 + Q2y ^ 2) ^ 2 + 18 * a ^ 2 * DQ ^ 2 * (Q2x ^ 2 + Q2y ^ 2)
-        - 8 * a * DQ * (Q2x ^ 3 - 3 * Q2x * Q2y ^ 2) - 27 * a ^ 4 * DQ ^ 4 = 0) ∧
+      let tPx := 2 * a * (-s2 * d ^ 2 - s4); let tPy := 2 * a * (c2 * d ^ 2 - c4);
+      let tQ1x := 2 * a * (sn * d + s2); let tQ1y := 2 * a * (cs * d - c2);
+      let tQ2x := 2 * a * (-sn * d + s2); let tQ2y := 2 * a * (-cs * d - c2);
+      let deltoidF (X Y D : Int) :=
+        (X ^ 2 + Y ^ 2) ^ 2 + 18 * a ^ 2 * D ^ 2 * (X ^ 2 + Y ^ 2)
+          - 8 * a * D * (X ^ 3 - 3 * X * Y ^ 2) - 27 * a ^ 4 * D ^ 4;
+      let deltoidGradDot (X Y D tx ty : Int) :=
+        (4 * X * (X ^ 2 + Y ^ 2) + 36 * a ^ 2 * D ^ 2 * X - 24 * a * D * (X ^ 2 - Y ^ 2)) * tx
+          + (4 * Y * (X ^ 2 + Y ^ 2) + 36 * a ^ 2 * D ^ 2 * Y + 48 * a * D * X * Y) * ty;
+      deltoidF Q1x Q1y DQ = 0 ∧
+      deltoidF Q2x Q2y DQ = 0 ∧
+      deltoidF Px Py DP = 0 ∧
+      deltoidGradDot Q1x Q1y DQ tQ1x tQ1y = 0 ∧
+      deltoidGradDot Q2x Q2y DQ tQ2x tQ2y = 0 ∧
+      deltoidGradDot Px Py DP tPx tPy = 0 ∧
+      (sn * tPx + cs * tPy = 0) ∧
       (sn * Q1x + cs * Q1y = sn * Q2x + cs * Q2y) ∧
       (sn * Px + cs * Py = (sn * Q1x + cs * Q1y) * d ^ 2) ∧
       ((Q1x - Q2x) ^ 2 + (Q1y - Q2y) ^ 2 = 16 * a ^ 2 * DQ ^ 2) ∧
@@ -419,30 +444,24 @@ theorem steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality
     intro cs sn d hcirc
     clear hcs t
     dsimp only
-    have hq_any : ∀ (u v D : Int), u ^ 2 + v ^ 2 = D ^ 2 →
+    have hq_and_tang : ∀ (u v D : Int), u ^ 2 + v ^ 2 = D ^ 2 →
         let x := a * (2 * u * D + (u ^ 2 - v ^ 2));
         let y := a * (-2 * v * D + 2 * u * v);
-        (x ^ 2 + y ^ 2) ^ 2 + 18 * a ^ 2 * (D ^ 2) ^ 2 * (x ^ 2 + y ^ 2)
-          - 8 * a * D ^ 2 * (x ^ 3 - 3 * x * y ^ 2) - 27 * a ^ 4 * (D ^ 2) ^ 4 = 0 := by
+        let tx := 2 * a * (v * D + 2 * u * v);
+        let ty := 2 * a * (u * D - (u ^ 2 - v ^ 2));
+        ((x ^ 2 + y ^ 2) ^ 2 + 18 * a ^ 2 * (D ^ 2) ^ 2 * (x ^ 2 + y ^ 2)
+          - 8 * a * D ^ 2 * (x ^ 3 - 3 * x * y ^ 2) - 27 * a ^ 4 * (D ^ 2) ^ 4 = 0) ∧
+        ((4 * x * (x ^ 2 + y ^ 2) + 36 * a ^ 2 * (D ^ 2) ^ 2 * x - 24 * a * D ^ 2 * (x ^ 2 - y ^ 2)) * tx
+          + (4 * y * (x ^ 2 + y ^ 2) + 36 * a ^ 2 * (D ^ 2) ^ 2 * y + 48 * a * D ^ 2 * x * y) * ty = 0) := by
       intro u v D huv
       dsimp only
-      -- Write x^2 + y^2 and x^3 - 3*x*y^2 directly in terms of c3 = u*(u^2 - 3*v^2) and D:
-      -- x^2 + y^2 = a^2 * (5*D^4 + 4*D*c3), x^3 - 3*x*y^2 = a^3 * (c3^2 + 6*D^3*c3 + ...)?
-      -- Check: (2*u*D + u^2 - v^2)^2 + (-2*v*D + 2*u*v)^2 = 4*D^2*(u^2+v^2) + (u^2+v^2)^2 + 4*D*u*(u^2 - 3*v^2)
-      -- = 5*D^4 + 4*D*c3!
       have hn : (a * (2 * u * D + (u ^ 2 - v ^ 2))) ^ 2 + (a * (-2 * v * D + 2 * u * v)) ^ 2
           = a ^ 2 * (5 * D ^ 4 + 4 * D * (u * (u ^ 2 - 3 * v ^ 2))) := by grind
-      -- And x^3 - 3*x*y^2 = a^3 * Re((2*D*z + z^2)^3) where z = u - i*v, |z|^2 = D^2:
-      -- (2*D*z + z^2)^3 = 8*D^3*z^3 + 12*D^2*z^4 + 6*D*z^5 + z^6? Wait: Re(z^3) = c3, |z|^2 = D^2 =>
-      -- wait z = u - iv, zbar = u + iv: P = 2*D*z + zbar^2!
-      -- Re(P^3) = 8*D^3*Re(z^3) + 12*D^2*Re(z^2*zbar^2) + 6*D*Re(z*zbar^4) + Re(zbar^6)
-      -- = 8*D^3*c3 + 12*D^6 + 6*D^3*c3 + (2*c3^2 - D^6) = 11*D^6 + 14*D^3*c3 + 2*c3^2!!
+      have hv2 : v ^ 2 = D ^ 2 - u ^ 2 := by omega
       have h3 : (a * (2 * u * D + (u ^ 2 - v ^ 2))) ^ 3
                 - 3 * (a * (2 * u * D + (u ^ 2 - v ^ 2))) * (a * (-2 * v * D + 2 * u * v)) ^ 2
           = a ^ 3 * (11 * D ^ 6 + 14 * D ^ 3 * (u * (u ^ 2 - 3 * v ^ 2))
                      + 2 * (u * (u ^ 2 - 3 * v ^ 2)) ^ 2) := by
-        have hv2 : v ^ 2 = D ^ 2 - u ^ 2 := by omega
-        -- substitute v^2 in pure polynomial!
         have hstep : (2 * u * D + (u ^ 2 - v ^ 2)) ^ 3
                      - 3 * (2 * u * D + (u ^ 2 - v ^ 2)) * (-2 * v * D + 2 * u * v) ^ 2
             = 11 * D ^ 6 + 14 * D ^ 3 * (u * (u ^ 2 - 3 * v ^ 2)) + 2 * (u * (u ^ 2 - 3 * v ^ 2)) ^ 2 := by
@@ -454,21 +473,88 @@ theorem steiner_deltoid_quartic_constant_tangent_chord_and_orthogonality
             = a ^ 3 * ((2 * u * D + (u ^ 2 - v ^ 2)) ^ 3
                        - 3 * (2 * u * D + (u ^ 2 - v ^ 2)) * (-2 * v * D + 2 * u * v) ^ 2) := by grind
         rw [hscale, hstep]
-      rw [hn, h3]
-      generalize (u * (u ^ 2 - 3 * v ^ 2)) = C3
-      grind
-    have hq1 := hq_any cs sn d hcirc
-    have hcirc2 : (-cs) ^ 2 + (-sn) ^ 2 = d ^ 2 := by grind
-    have hq2 := hq_any (-cs) (-sn) d hcirc2
-    have hq2' : ((a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) ^ 2 + (a * (2 * sn * d + 2 * cs * sn)) ^ 2) ^ 2
-        + 18 * a ^ 2 * (d ^ 2) ^ 2 * ((a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) ^ 2 + (a * (2 * sn * d + 2 * cs * sn)) ^ 2)
-        - 8 * a * d ^ 2 * ((a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) ^ 3
-          - 3 * (a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) * (a * (2 * sn * d + 2 * cs * sn)) ^ 2)
-        - 27 * a ^ 4 * (d ^ 2) ^ 4 = 0 := by
-      have e1 : a * (2 * (-cs) * d + ((-cs) ^ 2 - (-sn) ^ 2)) = a * (-2 * cs * d + (cs ^ 2 - sn ^ 2)) := by grind
-      have e2 : a * (-2 * (-sn) * d + 2 * (-cs) * (-sn)) = a * (2 * sn * d + 2 * cs * sn) := by grind
-      rw [e1, e2] at hq2; exact hq2
-    refine ⟨hq1, hq2', by grind, by grind, by grind, by grind, by grind⟩
+      constructor
+      · rw [hn, h3]
+        generalize (u * (u ^ 2 - 3 * v ^ 2)) = C3
+        grind
+      · rw [hn]
+        clear hn h3
+        have habs : ∀ (X Y R TX TY : Int),
+            (4 * (a * X) * (a ^ 2 * R) + 36 * a ^ 2 * (D ^ 2) ^ 2 * (a * X)
+              - 24 * a * D ^ 2 * ((a * X) ^ 2 - (a * Y) ^ 2)) * (2 * a * TX)
+            + (4 * (a * Y) * (a ^ 2 * R) + 36 * a ^ 2 * (D ^ 2) ^ 2 * (a * Y)
+              + 48 * a * D ^ 2 * (a * X) * (a * Y)) * (2 * a * TY)
+            = 2 * a ^ 4 * ((4 * R + 36 * D ^ 4) * (X * TX + Y * TY)
+              - 24 * D ^ 2 * ((X ^ 2 - Y ^ 2) * TX - 2 * X * Y * TY)) := by
+          intro X Y R TX TY; clear huv hv2; grind
+        rw [habs]
+        have hdot1 : (2 * u * D + (u ^ 2 - v ^ 2)) * (v * D + 2 * u * v)
+                     + (-2 * v * D + 2 * u * v) * (u * D - (u ^ 2 - v ^ 2))
+            = 3 * D * (v * (3 * u ^ 2 - v ^ 2)) := by clear habs huv hv2; grind
+        have hdot2 : ((2 * u * D + (u ^ 2 - v ^ 2)) ^ 2 - (-2 * v * D + 2 * u * v) ^ 2) * (v * D + 2 * u * v)
+                     - 2 * (2 * u * D + (u ^ 2 - v ^ 2)) * (-2 * v * D + 2 * u * v) * (u * D - (u ^ 2 - v ^ 2))
+            = (7 * D ^ 3 + 2 * (u * (u ^ 2 - 3 * v ^ 2))) * (v * (3 * u ^ 2 - v ^ 2)) := by
+          clear habs hdot1 huv
+          have hv4 : v ^ 4 = (D ^ 2 - u ^ 2) ^ 2 := by rw [← hv2]; grind
+          have hv6 : v ^ 6 = (D ^ 2 - u ^ 2) ^ 3 := by rw [← hv2]; grind
+          grind
+        rw [hdot1, hdot2]
+        clear habs hdot1 hdot2 huv hv2
+        generalize (u * (u ^ 2 - 3 * v ^ 2)) = C3
+        generalize (v * (3 * u ^ 2 - v ^ 2)) = S3
+        grind
+    have htP_line : sn * (2 * a * (-(2 * cs * sn) * d ^ 2 - 2 * (cs ^ 2 - sn ^ 2) * (2 * cs * sn)))
+                    + cs * (2 * a * ((cs ^ 2 - sn ^ 2) * d ^ 2 - ((cs ^ 2 - sn ^ 2) ^ 2 - (2 * cs * sn) ^ 2))) = 0 := by
+      clear hq_and_tang; grind
+    have hline12 : sn * (a * (2 * cs * d + (cs ^ 2 - sn ^ 2))) + cs * (a * (-2 * sn * d + 2 * cs * sn))
+                   = sn * (a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) + cs * (a * (2 * sn * d + 2 * cs * sn)) := by
+      clear hq_and_tang htP_line; grind
+    have hlineP : sn * (a * (2 * (cs ^ 2 - sn ^ 2) * d ^ 2 + ((cs ^ 2 - sn ^ 2) ^ 2 - (2 * cs * sn) ^ 2)))
+                  + cs * (a * (2 * (2 * cs * sn) * d ^ 2 - 2 * (cs ^ 2 - sn ^ 2) * (2 * cs * sn)))
+                  = (sn * (a * (2 * cs * d + (cs ^ 2 - sn ^ 2))) + cs * (a * (-2 * sn * d + 2 * cs * sn))) * d ^ 2 := by
+      clear hq_and_tang htP_line hline12; grind
+    have hchord : (a * (2 * cs * d + (cs ^ 2 - sn ^ 2)) - a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) ^ 2
+                  + (a * (-2 * sn * d + 2 * cs * sn) - a * (2 * sn * d + 2 * cs * sn)) ^ 2
+                  = 16 * a ^ 2 * (d ^ 2) ^ 2 := by
+      clear hq_and_tang htP_line hline12 hlineP; grind
+    have hmid : (a * (2 * cs * d + (cs ^ 2 - sn ^ 2)) + a * (-2 * cs * d + (cs ^ 2 - sn ^ 2))) ^ 2
+                + (a * (-2 * sn * d + 2 * cs * sn) + a * (2 * sn * d + 2 * cs * sn)) ^ 2
+                = 4 * a ^ 2 * (d ^ 2) ^ 2 := by
+      clear hq_and_tang htP_line hline12 hlineP hchord; grind
+    have horth : (2 * a * (sn * d + 2 * cs * sn)) * (2 * a * (-sn * d + 2 * cs * sn))
+                 + (2 * a * (cs * d - (cs ^ 2 - sn ^ 2))) * (2 * a * (-cs * d - (cs ^ 2 - sn ^ 2))) = 0 := by
+      clear hq_and_tang htP_line hline12 hlineP hchord hmid; grind
+    have h1 := hq_and_tang cs sn d hcirc
+    have hcirc2 : (-cs) ^ 2 + (-sn) ^ 2 = d ^ 2 := by clear hq_and_tang h1 htP_line hline12 hlineP hchord hmid horth; grind
+    have h2 := hq_and_tang (-cs) (-sn) d hcirc2
+    have hcircP : (cs ^ 2 - sn ^ 2) ^ 2 + (-(2 * cs * sn)) ^ 2 = (d ^ 2) ^ 2 := by
+      clear hq_and_tang h1 h2 hcirc2 htP_line hline12 hlineP hchord hmid horth; grind
+    have hP := hq_and_tang (cs ^ 2 - sn ^ 2) (-(2 * cs * sn)) (d ^ 2) hcircP
+    have e2x : a * (2 * (-cs) * d + ((-cs) ^ 2 - (-sn) ^ 2)) = a * (-2 * cs * d + (cs ^ 2 - sn ^ 2)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth; grind
+    have e2y : a * (-2 * (-sn) * d + 2 * (-cs) * (-sn)) = a * (2 * sn * d + 2 * cs * sn) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x; grind
+    have e2tx : 2 * a * ((-sn) * d + 2 * (-cs) * (-sn)) = 2 * a * (-sn * d + 2 * cs * sn) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y; grind
+    have e2ty : 2 * a * ((-cs) * d - ((-cs) ^ 2 - (-sn) ^ 2)) = 2 * a * (-cs * d - (cs ^ 2 - sn ^ 2)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx; grind
+    rw [e2x, e2y, e2tx, e2ty] at h2
+    have ePx : a * (2 * (cs ^ 2 - sn ^ 2) * d ^ 2 + ((cs ^ 2 - sn ^ 2) ^ 2 - (-(2 * cs * sn)) ^ 2))
+        = a * (2 * (cs ^ 2 - sn ^ 2) * d ^ 2 + ((cs ^ 2 - sn ^ 2) ^ 2 - (2 * cs * sn) ^ 2)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx e2ty; grind
+    have ePy : a * (-2 * (-(2 * cs * sn)) * d ^ 2 + 2 * (cs ^ 2 - sn ^ 2) * (-(2 * cs * sn)))
+        = a * (2 * (2 * cs * sn) * d ^ 2 - 2 * (cs ^ 2 - sn ^ 2) * (2 * cs * sn)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx e2ty ePx; grind
+    have ePtx : 2 * a * ((-(2 * cs * sn)) * d ^ 2 + 2 * (cs ^ 2 - sn ^ 2) * (-(2 * cs * sn)))
+        = 2 * a * (-(2 * cs * sn) * d ^ 2 - 2 * (cs ^ 2 - sn ^ 2) * (2 * cs * sn)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx e2ty ePx ePy; grind
+    have ePty : 2 * a * ((cs ^ 2 - sn ^ 2) * d ^ 2 - ((cs ^ 2 - sn ^ 2) ^ 2 - (-(2 * cs * sn)) ^ 2))
+        = 2 * a * ((cs ^ 2 - sn ^ 2) * d ^ 2 - ((cs ^ 2 - sn ^ 2) ^ 2 - (2 * cs * sn) ^ 2)) := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx e2ty ePx ePy ePtx; grind
+    have ePd : (d ^ 2) ^ 2 = d ^ 4 := by
+      clear hq_and_tang h1 h2 hP hcirc hcirc2 hcircP htP_line hline12 hlineP hchord hmid horth e2x e2y e2tx e2ty ePx ePy ePtx ePty; grind
+    rw [ePx, ePy, ePtx, ePty, ePd] at hP
+    exact ⟨h1.1, h2.1, hP.1, h1.2, h2.2, hP.2, htP_line, hline12, hlineP, hchord, hmid, horth⟩
   exact hgen (1 - t ^ 2) (2 * t) (1 + t ^ 2) hcs
 
 /-- **Theorem 13** (`bifolium_and_kampyle_of_eudoxus_quartic_identities`):
@@ -864,7 +950,7 @@ theorem universal_pedal_orthogonality_and_distance_law
     envelope point `(Xe, Ye, De) = (A_t, B_t, C_t) × (A'_t, B'_t, C'_t)`:
     (i) Exact incidence `L_t(Xe, Ye, De) = 0` and `L'_t(Xe, Ye, De) = 0`;
     (ii) Exact discriminant-conic membership `L₁(Xe, Ye, De)² - 4 L₂(Xe, Ye, De) L₀(Xe, Ye, De) = 0`;
-    (iii) Exact order-2 tangency contact `A_t (X'_e D_e - X_e D'_e) + B_t (Y'_e D_e - Y_e D'_e) = 0`. -/
+    (iii) Ordinary first-order (2-point) tangency contact `A_t (X'_e D_e - X_e D'_e) + B_t (Y'_e D_e - Y_e D'_e) = 0`. -/
 theorem universal_quadratic_line_family_envelope_and_contact
     (a0 b0 c0 a1 b1 c1 a2 b2 c2 t : Int) :
     let At := a2 * t ^ 2 + a1 * t + a0;
@@ -986,7 +1072,7 @@ theorem tusi_couple_collinearity_and_cycloid_speed_law
     (i) Exact polynomial speed `(x')² + (y')² = σ²`;
     (ii) Exact polynomial arc-length derivative `(3(u₀²+v₀²)t + 3(u₀u₁+v₀v₁)t² + (u₁²+v₁²)t³)' = 3σ`;
     (iii) Exact curvature numerator `x' y'' - y' x'' = 2 σ (u₀ v₁ - u₁ v₀)` (inflection-free regular
-          iff `u₀ v₁ ≠ u₁ v₀`);
+          whenever `u₀ v₁ ≠ u₁ v₀`);
     (iv) Exact rational offset norm `‖d (y', -x')‖² = d² σ²`. -/
 theorem farouki_sakkalis_pythagorean_hodograph_cubics_and_offset
     (u0 u1 v0 v1 t d_off : Int) :

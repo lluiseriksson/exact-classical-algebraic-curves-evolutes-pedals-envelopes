@@ -4,7 +4,7 @@ Exact Classical Algebraic Curves, Rational Parametrizations, Evolutes, Pedals, a
 Outputs verbatim TikZ/pgfplots coordinate lists for:
   Panel A: Steiner Deltoid (a=1) with its inscribed unit circle X^2+Y^2=1,
            showing an exact Steiner tangent-chord of constant length 4a=4 (midpoint on circle)
-           plus the 1/2-scaled rotated Nephroid Coffee-Cup Catacaustic & mirror circle.
+           together with the 4-cusped Astroid (a=3) sharing cusp (3,0) with the Deltoid.
   Panel B: Limaçon of Pascal morphological transition r(theta) = b + cos(theta) (a=1):
            inner loop (b=0.5), Cardioid cusp (b=1.0), dimpled (b=1.5), and flat-dimple convex
            boundary (b=2.0), illustrating Theorem 10's exact (b-a) and (b-2a) curvature zeros.
@@ -23,7 +23,7 @@ def fmt(val: mp.mpf, digits: int = 5) -> str:
 
 
 def main() -> None:
-    print("=== PANEL A: STEINER DELTOID (a=1) + INSCRIBED CIRCLE + ELLIPSE EVOLUTE ASTROID ===")
+    print("=== PANEL A: STEINER DELTOID (a=1) + INSCRIBED CIRCLE + 4-CUSPED ASTROID (a=3) ===")
     # Deltoid (a=1): x = 2*cos(th) + cos(2*th), y = 2*sin(th) - sin(2*th), 49 points on [0, 2*pi]
     delt_pts = []
     circ_pts = []
