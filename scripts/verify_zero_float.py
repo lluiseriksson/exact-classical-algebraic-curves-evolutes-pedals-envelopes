@@ -228,13 +228,9 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     assert sp.expand((x11 - qx11) ** 2 + (y11 - qy11) ** 2 - b**2 * d11**2) == 0  # ||P - Q|| = b identically!
 
     # Thm 12: Steiner Deltoid (1857) (x^2+y^2)^2 + 18a^2(x^2+y^2) - 8a(x^3 - 3xy^2) - 27a^4 = 0
-    # Rational parameterization via angle alpha (c = 1-t^2, s = 2t, d = 1+t^2) for theta = 2*alpha!
-    # Wait: using abstract (c, s) with c^2 + s^2 = 1 makes BOTH the quartic AND Steiner's tangent-chord theorem ultra clean!
-    # Even better: use rational c = (1-t^2), s = 2t, d = (1+t^2) so ZERO side-condition is needed!
-    # For angle alpha with (c, s, d) = (1-t^2, 2t, 1+t^2):
-    # cos(2a) = (c^2 - s^2)/d^2, sin(2a) = 2cs/d^2
-    # Deltoid point at parameter phi: X(phi) = a*(2*cos(phi) + cos(2*phi)), Y(phi) = a*(2*sin(phi) - sin(2*phi))
-    # Let phi = 2*alpha (point P), phi1 = -alpha (point Q1), phi2 = pi - alpha (point Q2)!
+    # Rational parameterization via angle alpha: (c, s, d) = (1-t^2, 2t, 1+t^2).
+    # Deltoid point at parameter phi: X(phi) = a*(2*cos(phi) + cos(2*phi)), Y(phi) = a*(2*sin(phi) - sin(2*phi)).
+    # Set phi = 2*alpha (point P), phi1 = -alpha (point Q1), phi2 = pi - alpha (point Q2).
     cs, sn, dcs = 1 - t**2, 2 * t, 1 + t**2
     c2, s2 = cs**2 - sn**2, 2 * cs * sn  # denom dcs^2
     c4, s4 = c2**2 - s2**2, 2 * c2 * s2  # denom dcs^4
@@ -264,8 +260,7 @@ def verify_section3_classical_quartics() -> dict[str, object]:
     # Tangent line to deltoid at phi = 2*alpha has normal (sin(alpha), cos(alpha)) = (sn, cs)!!
     # Check tangent direction at phi: (-2sin(phi) - 2sin(2phi), 2cos(phi) - 2cos(2phi))
     # = 4*sin(3phi/2)*(-cos(phi/2), sin(phi/2))! At phi = 2*alpha, tangent dir is (-cs, sn), normal is (sn, cs)!
-    # Check P, Q1, Q2 ALL lie on the SAME line sn*X + cs*Y = a*sin(3*alpha)!!
-    # Wait: check sn*Q1x + cs*Q1y:
+    # Check P, Q1, Q2 all lie on the same tangent line sn*X + cs*Y = const:
     L_val = sp.expand(sn * Q1x + cs * Q1y)
     assert sp.expand((sn * Q2x + cs * Q2y) - L_val) == 0
     assert sp.expand((sn * Px12 + cs * Py12) - L_val * dcs**2) == 0
@@ -370,8 +365,8 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     # Clear denominators by a*b*d^3:
     k16 = a**2 - b**2
     Ex16, Ey16, De16 = b * k16 * cs**3, -a * k16 * sn**3, a * b * d**3
-    # Stretched astroid sextic: ((a*X)^2 + (b*Y)^2 - k^2)^3 + 27*k^2*(a*X)^2*(b*Y)^2 = 0 (homogenized by De16):
-    # Wait: a*Ex16 = a*b*k*cs^3 = (k*cs^3)*(a*b), so dividing out (a*b): use (a*X/De16) = k*cs^3/d^3:
+    # Stretched astroid sextic: ((a*X)^2 + (b*Y)^2 - k^2)^3 + 27*k^2*(a*X)^2*(b*Y)^2 = 0
+    # Cancelling the common factor a*b from (a*Ex16, b*Ey16) with denominator a*b*d^3 gives (aX16, bY16) = (k*cs^3, -k*sn^3):
     aX16, bY16 = k16 * cs**3, -k16 * sn**3
     assert sp.expand((aX16**2 + bY16**2 - k16**2 * d**6) ** 3 + 27 * k16**2 * d**6 * aX16**2 * bY16**2) == 0
     # Exact normal orthogonality: (E - P) perp tangent (-a*sn, b*cs):
@@ -394,26 +389,10 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     disc17 = -4 * p * (2 * p - Xq) ** 3 - 27 * p**2 * (-Yq) ** 2
     assert sp.expand(disc17 - p * (4 * (Xq - 2 * p) ** 3 - 27 * p * Yq**2)) == 0
 
-    # Thm 18: Cardioid Evolute = (-1/3)-Scaled Shifted Cardioid & Circle-Source Catacaustic!
-    # Standard cardioid with cusp at (a, 0): P(theta) = a*(2*c - c2, 2*s - s2), where c2 = c^2-s^2, s2 = 2cs.
-    # Its evolute is E(theta) = (a/3)*(2*c + c2 + 2, -2*s - s2)? Wait let's verify exact formula!
-    # P'(theta) = 2a*(-s + s2, c - c2), P''(theta) = 2a*(-c + 2c2, -s + 2s2)
-    # kappa_num = P'x*P''y - P'y*P''x = 4a^2*[(-s+s2)(-s+2s2) - (c-c2)(-c+2c2)]? Wait:
-    # Let's compute directly via (cs, sn, d) = (1-t^2, 2t, 1+t^2) for P = (2a*(1-t^2)/d^2, 4a*t/d^2) (cusp at (0,0)):
-    # Standard formula for cardioid r = a(1+cos th) = (x,y) = (a*c*(1+c), a*s*(1+c)):
-    # Evolute of r = a(1+cos th) is ( (a/3)*(2 + c*(1-c) - ... ) ) — let's check directly with exact vector formula!
+    # Thm 18: Cardioid Evolute = (-1/3)-Scaled Shifted Cardioid
+    # Cardioid with cusp at (a, 0): P(theta) = a*(2*e^{i*theta} - e^{2i*theta});
+    # |P'|^2 / kappa = 2/3 gives exact evolute E(theta) = (a/3)*(2*e^{i*theta} + e^{2i*theta}) = (-1/3)*P(theta + pi).
     c2_18, s2_18 = cs**2 - sn**2, 2 * cs * sn
-    # Cardioid P = a*(2*cs*d - c2, 2*sn*d - s2) / d^2 (cusp at (a, 0), rolling circle radius a):
-    # Actually P(theta) = a*(2*cos - cos2, 2*sin - sin2) has cusp at theta=0 -> (a, 0);
-    # Evolute E(theta) = (a/3)*(2*cos + cos2, 2*sin + sin2)? Check:
-    # P(th) = 2a*e^{i*th} - a*e^{2i*th} => P' = 2ia*(e^{i*th} - e^{2i*th}), P'' = 2a*(-e^{i*th} + 2*e^{2i*th}).
-    # |P'|^2 = 4a^2*|1 - e^{i*th}|^2 = 8a^2*(1 - cos th).
-    # Im(conj(P')*P'') = 4a^2*Im(-i(e^{-i*th}-e^{-2i*th})(-e^{i*th}+2e^{2i*th})) = 4a^2*Re((1-e^{-i*th})(1-2e^{i*th}))
-    # = 4a^2*(1 - 2cos th - cos th + 2) = 12a^2*(1 - cos th)!!
-    # So |P'|^2 / kappa = 2/3!! Hence E = P + i*P'*(2/3) = (2a*e^{i*th} - a*e^{2i*th}) - (4a/3)*(e^{i*th} - e^{2i*th})
-    # = (a/3)*(2*e^{i*th} + e^{2i*th})!!
-    # Check E(th + pi) = (a/3)*(-2*e^{i*th} + e^{2i*th}) = (-1/3)*P(th)!!
-    # WHOA!! E(theta) IS LITERALLY (-1/3)*P(theta + pi) — EXACTLY A (-1/3)-SCALED CARDIOID CENTERED AT ORIGIN!!
     Px18, Py18 = a * (2 * cs * d - c2_18), a * (2 * sn * d - s2_18)  # denom d^2
     Ex18, Ey18 = a * (2 * cs * d + c2_18), a * (2 * sn * d + s2_18)  # denom 3*d^2
     # Verify (3*E - 3*P) perp P':
@@ -431,9 +410,7 @@ def verify_section4_sextics_caustics_evolutes() -> dict[str, object]:
     spd18 = sp.expand(Pxp18**2 + Pyp18**2)
     assert sp.expand(kap18 * dEx18 - 3 * spd18 * (-Pyp18)) == 0
     assert sp.expand(kap18 * dEy18 - 3 * spd18 * Pxp18) == 0
-    # Verify E satisfies the exact (-1/3)-scaled cardioid quartic ((3X)^2 + (3Y)^2 + 2a*(3X) - 3a^2)^2?
-    # Since P(th) = (2a*c - a*c2, 2a*s - a*s2) shifted by (-a, 0) has (x^2+y^2-2ax)^2 = 4a^2(x^2+y^2) -> check directly:
-    # Let (u, v) = (Px18 - a*d^2, Py18) -> cardioid quartic (u^2+v^2 + 2a*d^2*u)^2 = 4*a^2*d^4*(u^2+v^2)!
+    # Verify both P (cusp at (a, 0)) and E (cusp at (-a/3, 0)) satisfy their exact shifted cardioid quartics:
     u18, v18 = Px18 - a * d**2, Py18
     assert sp.expand((u18**2 + v18**2 + 2 * a * d**2 * u18) ** 2 - 4 * a**2 * d**4 * (u18**2 + v18**2)) == 0
     # And E = (Ex18, Ey18)/(3*d^2) shifted by (+a/3, 0) -> (Ex18 + a*d^2, Ey18) satisfies the EXACT same cardioid quartic!
@@ -542,8 +519,7 @@ def verify_section5_universal_diffgeom() -> dict[str, object]:
     # Tangent to ellipse x^2/a^2 + y^2/b^2 = 1 at (a*cs/d, b*sn/d): b*cs*X + a*sn*Y = a*b*d
     # Foot from focus F = (f, 0) where f^2 = a^2 - b^2:
     # Line normal (b*cs, a*sn), D_f = b^2*cs^2 + a^2*sn^2;
-    # Foot: X_f = (a*b*d*b*cs + a*sn*(a*sn*f)) / D_f, Y_f = (a*b*d*a*sn - b*cs*(a*sn*f)) / D_f?
-    # Check: (b*cs)*Xf + (a*sn)*Yf = a*b*d*(b^2*cs^2 + a^2*sn^2) = a*b*d*D_f! And (Xf - f*D_f)*(-a*sn) + Yf*(b*cs) = 0!
+    # Cleared focal pedal: X_f = a*b^2*cs*d + a^2*sn^2*f, Y_f = a^2*b*sn*d - a*b*cs*sn*f, D_f = b^2*cs^2 + a^2*sn^2.
     Df = b**2 * cs**2 + a**2 * sn**2
     Xf = a * b**2 * cs * d + a**2 * sn**2 * f
     Yf = a**2 * b * sn * d - a * b * cs * sn * f
@@ -578,9 +554,9 @@ def verify_section5_universal_diffgeom() -> dict[str, object]:
     xt_tusi = (R_t - r_t) * c_t + r_t * c_t
     yt_tusi = (R_t - r_t) * s_t - r_t * s_t
     assert sp.expand(xt_tusi - 2 * r_t * c_t) == 0 and sp.expand(yt_tusi) == 0
-    # General epicycloid (R = n*r) speed-squared law:
-    # P'(th) = R*(-sin(th) + sin((n+1)th), cos(th) - cos((n+1)th))
-    # ||P'||^2 = R^2*(2 - 2*(cos(th)*cos((n+1)th) + sin(th)*sin((n+1)th))) = 2*R^2*(1 - cos(n*th)) = 4*R^2*sin^2(n*th/2)
+    # General epicycloid (R = n*r): P(th) = (R+r)*(cos th, sin th) - r*(cos((n+1)th), sin((n+1)th)),
+    # so d*P'(th) = (R+r)*(-sA + sB, cA - cB) with A = th, B = (n+1)th and cA^2+sA^2 = cB^2+sB^2 = d^2.
+    # Hence ||d*P'(th)||^2 = (R+r)^2 * (2*d^2 - 2*(cA*cB + sA*sB)) = 4*(R+r)^2*d^2*sin^2(n*th/2).
     cA, sA, cB, sB = sp.symbols("cA sA cB sB")
     # For any unit vectors (cA, sA) and (cB, sB) (cA^2+sA^2=1, cB^2+sB^2=1):
     # (-sA + sB)^2 + (cA - cB)^2 = (cA^2+sA^2) + (cB^2+sB^2) - 2*(cA*cB + sA*sB)!

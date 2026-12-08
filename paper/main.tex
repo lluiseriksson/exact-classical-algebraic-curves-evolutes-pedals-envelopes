@@ -145,11 +145,11 @@ Throughout Sections~\ref{sec:cubics}--\ref{sec:sextics}, rational curve points $
 \section{Classical Sextics, Catacaustics, and Self-Similar Evolutes}\label{sec:sextics}
 
 \begin{theorem}[Astroid Sextic, Sliding-Ladder Envelope, and Rational Arc-Length]\label{thm:astroid}
-\textup{(\codetbl{astroid_sextic_sliding_ladder_envelope_and_arclength})} For the Astroid $(x, y, d_3) = (ac^3, as^3, d^3)$ with $d = 1+t^2$ and cleared tangent $(t_x, t_y) = (x'd_3 - x d'_3, y'd_3 - y d'_3)$~\cite{Lockwood1961}: $(x^2 + y^2 - a^2 d^6)^3 + 27 a^2 d^6 x^2 y^2 = 0$; the tangent line $sX + cY = acsd^2$ passes through $(x,y)$, is orthogonal to $(t_x, t_y)$ ($t_x s + t_y c = 0$), and intercepts the axes in $(acd^2, 0)$ and $(0, asd^2)$ with constant squared length $(acd^2)^2 + (asd^2)^2 = a^2 d^6$; and $t_x^2 + t_y^2 = (6acsd^3)^2$.
+\textup{(\codetbl{astroid_sextic_sliding_ladder_envelope_and_arclength})} On $(c, s, d) = (1-t^2, 2t, 1+t^2)$, for the Astroid $(x, y, d_3) = (ac^3, as^3, d^3)$ with cleared tangent $(t_x, t_y) = (x'd_3 - x d'_3, y'd_3 - y d'_3)$~\cite{Lockwood1961}: $(x^2 + y^2 - a^2 d^6)^3 + 27 a^2 d^6 x^2 y^2 = 0$; the tangent line $sX + cY = acsd^2$ passes through $(x,y)$, is orthogonal to $(t_x, t_y)$ ($t_x s + t_y c = 0$), and intercepts the axes in $(acd^2, 0)$ and $(0, asd^2)$ with constant squared length $(acd^2)^2 + (asd^2)^2 = a^2 d^6$; and $t_x^2 + t_y^2 = (6acsd^3)^2$.
 \end{theorem}
 
 \begin{theorem}[Nephroid Sextic and Coffee-Cup Catacaustic]\label{thm:nephroid}
-\textup{(\codetbl{nephroid_sextic_and_coffee_cup_catacaustic})} For the Nephroid $P = (2ac(c^2+3s^2), 4as^3)$ (denominator $d^3$) with cleared angular tangent $(P'_x, P'_y) = 6a\bigl(-sd^2 + s(3c^2-s^2),\, cd^2 - c(c^2-3s^2)\bigr)$~\cite{Huygens1690,Tschirnhausen1690,Lockwood1961}: $(x^2+y^2 - 4a^2 d^6)^3 = 108 a^4 d^{12} y^2$. Moreover, a horizontal ray hitting the circular mirror $X^2 + Y^2 = (4a)^2$ at $Q = (4acd^2, 4asd^2)$ reflects in direction $r = (c^2-s^2, 2cs)$, satisfying both $(x - Q_x)r_y = (y - Q_y)r_x$ (incidence) and $P'_x r_y = P'_y r_x$ (exact envelope tangency, with cusp radius $2a = R_{\mathrm{mirror}}/2$).
+\textup{(\codetbl{nephroid_sextic_and_coffee_cup_catacaustic})} For the Nephroid $P = (2ac(c^2+3s^2), 4as^3)$ (denominator $d^3$) with cleared angular tangent direction $(P'_x, P'_y) = 6a\bigl(-sd^2 + s(3c^2-s^2),\, cd^2 - c(c^2-3s^2)\bigr)$ (representing $2d^3 \frac{d}{d\theta}(P/d^3)$)~\cite{Huygens1690,Tschirnhausen1690,Lockwood1961}: $(x^2+y^2 - 4a^2 d^6)^3 = 108 a^4 d^{12} y^2$. Moreover, a horizontal ray hitting the circular mirror $X^2 + Y^2 = (4a)^2$ at $Q = (4acd^2, 4asd^2)$ reflects in direction $r = (c^2-s^2, 2cs)$, satisfying both $(x - Q_x)r_y = (y - Q_y)r_x$ (incidence) and $P'_x r_y = P'_y r_x$ (exact envelope tangency, with cusp radius $2a = R_{\mathrm{mirror}}/2$).
 \end{theorem}
 
 \begin{theorem}[Ellipse Evolute as Stretched Astroid (Lam\'e Astroid)]\label{thm:ellipseev}
@@ -190,16 +190,16 @@ Throughout Sections~\ref{sec:cubics}--\ref{sec:sextics}, rational curve points $
 \end{theorem}
 
 \begin{theorem}[Conic Focal Pedal Auxiliary Circle and Monge Orthoptic Circle]\label{thm:monge}
-\textup{(\codetbl{conic_focal_pedal_auxiliary_and_monge_orthoptic_circle})} For ellipse $x^2/a^2 + y^2/b^2 = 1$ with focus $(f,0)$, cleared focal pedal $D_f = b^2 c^2 + a^2 s^2$, $X_f = ab^2 cd + a^2 s^2 f$, $Y_f = a^2 bsd - abcsf$~\cite{Salmon1852,Monge1807}:
+\textup{(\codetbl{conic_focal_pedal_auxiliary_and_monge_orthoptic_circle})} On $(c, s, d) = (1-t^2, 2t, 1+t^2)$, for ellipse $x^2/a^2 + y^2/b^2 = 1$ with focus $(f,0)$, cleared focal pedal $D_f = b^2 c^2 + a^2 s^2$, $X_f = ab^2 cd + a^2 s^2 f$, $Y_f = a^2 bsd - abcsf$~\cite{Salmon1852,Monge1807}:
 \begin{enumerate}
-  \item $(X_f, Y_f, D_f)$ lies on the ellipse tangent $bcX + asY = abdD$, is orthogonal to it, and satisfies $X_f^2 + Y_f^2 - a^2 D_f^2 = a^2 s^2 D_f\bigl(f^2 - (a^2 - b^2)\bigr)$ (auxiliary circle $X^2+Y^2=a^2$ when $f^2=a^2-b^2$).
+  \item $(X_f, Y_f, D_f)$ lies on the ellipse tangent $bcX_f + asY_f = abdD_f$, is orthogonal to it, and satisfies $X_f^2 + Y_f^2 - a^2 D_f^2 = a^2 s^2 D_f\bigl(f^2 - (a^2 - b^2)\bigr)$ (auxiliary circle $X^2+Y^2=a^2$ when $f^2=a^2-b^2$).
   \item Orthogonal tangents $uX + vY = h_1$, $-vX + uY = h_2$ with $h_1^2 = a^2 u^2 + b^2 v^2$ and $h_2^2 = a^2 v^2 + b^2 u^2$ meet at $(X_m, Y_m, D_m) = (uh_1 - vh_2, vh_1 + uh_2, u^2+v^2)$ obeying $X_m^2 + Y_m^2 = (a^2+b^2)D_m^2$ (Monge director circle).
   \item Parabola tangents $t_k Y = X + pt_k^2$ ($k=1,2$) meet at $(pt_1 t_2, p(t_1+t_2))$, yielding the directrix $X=-p$ when $t_1 t_2 = -1$.
 \end{enumerate}
 \end{theorem}
 
 \begin{theorem}[Tusi Couple Collinearity and Epicycloid Speed-Squared Law]\label{thm:tusi}
-\textup{(\codetbl{tusi_couple_collinearity_and_cycloid_speed_law})} For $R = 2r$, the hypocycloid $((R-r)c + rc, (R-r)s - rs)$ collapses identically to the diameter $(2rc, 0)$ ($y \equiv 0$, al-Tusi's couple~\cite{Ragep1993}). Moreover, for an epicycloid ($R = nr$) whose angular velocity has direction $P'(\theta) = R(-s_A + s_B, c_A - c_B)$ with $A = \theta$ and $B = (n+1)\theta$, any two circle directions $(c_A, s_A), (c_B, s_B)$ obeying $c_A^2+s_A^2 = c_B^2+s_B^2 = d^2$ satisfy $(-s_A+s_B)^2 + (c_A-c_B)^2 = 2d^2 - 2(c_A c_B + s_A s_B)$.
+\textup{(\codetbl{tusi_couple_collinearity_and_cycloid_speed_law})} For $R = 2r$, the hypocycloid $((R-r)c + rc, (R-r)s - rs)$ collapses identically to the diameter $(2rc, 0)$ ($y \equiv 0$, al-Tusi's couple~\cite{Ragep1993}). Moreover, for an epicycloid ($R = nr$) whose cleared angular velocity satisfies $d\cdot P'(\theta) = (R+r)(-s_A + s_B, c_A - c_B)$ with $A = \theta$ and $B = (n+1)\theta$, any two circle directions $(c_A, s_A), (c_B, s_B)$ obeying $c_A^2+s_A^2 = c_B^2+s_B^2 = d^2$ satisfy $(-s_A+s_B)^2 + (c_A-c_B)^2 = 2d^2 - 2(c_A c_B + s_A s_B)$.
 \end{theorem}
 
 \begin{theorem}[Farouki--Sakkalis Pythagorean-Hodograph Cubics and Rational Offsets]\label{thm:ph}

@@ -43,8 +43,7 @@ def main() -> None:
     for ph in (phi_1, phi_t, phi_2):
         chord_pts.append(f"({fmt(2*mp.cos(ph)+mp.cos(2*ph))},{fmt(2*mp.sin(ph)-mp.sin(2*ph))})")
     print("steiner_chord_pi6:", " ".join(chord_pts))
-    # Also Astroid (a=3) enclosing deltoid? No, plot scaled Astroid (a=3) vs Deltoid (a=1) -> both touch (-3,0)/(3,0)!
-    # Wait: Deltoid cusps at (3,0), (-1.5, +-2.598); Astroid (a=3) cusps at (+-3, 0), (0, +-3) -> super clean contrast!
+    # 4-cusped Astroid (a=3) with cusps at (+-3, 0), (0, +-3), sharing cusp (3, 0) with the Deltoid (a=1).
     ast_pts = []
     for k in range(49):
         th = 2 * mp.pi * k / 48
